@@ -36,6 +36,13 @@ h1, h2, p, figure, dl { margin: 0; }
 .hero-image { border: 1px solid var(--border); border-radius: .65rem; overflow: hidden; background: var(--surface); }
 .hero-image img { aspect-ratio: 5 / 4; object-fit: cover; }
 .hero-image img.bwb-cover { object-position: 50% 52%; }
+.hub-hero { padding-block: clamp(2.5rem, 6vw, 5rem); }
+.hub-hero h1 { font-size: clamp(3.3rem, 7vw, 6.8rem); line-height: .9; text-transform: none; }
+.featured { display: block; }
+.featured:hover { border-color: var(--accent); color: var(--text); }
+.featured-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: .9rem 1rem; gap: .4rem 1rem; }
+.featured-caption strong { font: 700 1.45rem/1 var(--display); }
+.featured-caption span { color: var(--muted); font-size: .875rem; }
 figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; font: .875rem/1.4 var(--mono); }
 figcaption span { color: var(--muted); }
 
@@ -46,6 +53,14 @@ h2 { font: 700 clamp(2.5rem, 6vw, 4rem)/1 var(--display); margin-bottom: 1.4rem;
 .card:hover { border-color: var(--accent); color: var(--text); }
 .card-media { display: grid; aspect-ratio: 2 / 1; overflow: hidden; }
 .card-media img { height: 100%; min-height: 0; object-fit: cover; }
+.report-card .card-media img { object-position: 50% 52%; }
+.hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project-controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
+.project-controls label { display: grid; gap: .35rem; font-weight: 600; }
+.project-controls input, .project-controls select { max-width: 100%; width: 100%; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: .4rem; padding: .55rem .75rem; font: inherit; }
+.project-controls label:first-child { flex: 1 1 240px; max-width: 28rem; }
+.project-controls label:last-child { flex: 0 1 13rem; }
+#project-count { margin-block: .8rem 1rem; color: var(--muted); }
 .hub-media { place-items: center; color: var(--accent); background: radial-gradient(ellipse at 20% 100%, #24514f, transparent 73%), #142238; font: 700 clamp(2rem, 5vw, 4rem)/1 var(--display); }
 .card-copy { display: grid; align-content: start; gap: .4rem; padding: 1.15rem; }
 .card-copy strong { font: 700 2rem/1 var(--display); }
@@ -74,6 +89,7 @@ h2 { font: 700 clamp(2.5rem, 6vw, 4rem)/1 var(--display); margin-bottom: 1.4rem;
 dt { font-weight: 600; margin-top: 1rem; }
 dd { margin: .2rem 0 0; }
 
+@media (max-width: 960px) { .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   .shell { width: calc(100% - 2rem); }
   .hero { grid-template-columns: 1fr; gap: 1.8rem; padding-block: 3rem; }
