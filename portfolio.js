@@ -1,6 +1,7 @@
 const projects = [
   {
     slug: "bwb", title: "BWB 3m MotherGoose", category: "AIRCRAFT DESIGN",
+    report: "./bwb/",
     image: "./assets/mother-goose-flight.jpg",
     summary: "2025년 전국 대학생 자작모형항공기 경진대회에 출전한 DuctDuct 팀의 3m급 혼합익기. BWB 동체와 결합익을 적용하고, 90mm 전동 덕티드 팬 두 개를 탑재했습니다.",
     process: "고종횡비 주익의 처짐을 줄이기 위해 후방 결합익을 적용했습니다. 주익의 카본 파이프 스파와 3D 프린팅 결합부를 사용해 기체를 제작했고, 대회 이후 OpenVSP/VSPAERO와 XFLR5로 공력 특성을 추가 검토했습니다.",
@@ -42,6 +43,10 @@ const projects = [
 const fields = { role: "내 역할", process: "설계·구현 과정", result: "검증 결과" };
 
 function renderProject(project) {
+  if (project.report) {
+    location.replace(project.report);
+    return;
+  }
   const detailImage = document.querySelector("#project-image");
   const detailList = document.querySelector("#project-details");
   const pdf = document.querySelector("#project-pdf");
@@ -115,7 +120,7 @@ function renderVideos(videos) {
 
 function createCard(project) {
   const card = document.createElement("a");
-  card.href = "./project.html?" + new URLSearchParams({ id: project.slug });
+  card.href = project.report ?? ("./project.html?" + new URLSearchParams({ id: project.slug }));
   card.id = project.slug;
   card.className = "card";
   const media = document.createElement("span");

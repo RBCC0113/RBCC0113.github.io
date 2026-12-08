@@ -1,0 +1,81 @@
+{
+  "schema": "mint.airframe/1",
+  "name": "mothergoose_t8",
+  "kind": "fixedwing",
+  "mass": {
+    "mass_kg": 6.8,
+    "cg_m": [
+      0.78,
+      0.0,
+      0.0
+    ],
+    "inertia": {
+      "Ixx": 0.949,
+      "Iyy": 0.46,
+      "Izz": 1.408,
+      "Ixz": 0.0
+    }
+  },
+  "geometry": {
+    "ref": {
+      "S_m2": 0.88801,
+      "b_m": 2.98787,
+      "c_m": 0.65479
+    },
+    "ref_point": "XFLR5 plane frame (m), CG x 0.78 m",
+    "files": {
+      "xflr5_xml": "geometry/T8_base.xml",
+      "vsp3": "geometry/BWB(25).T8.vsp3"
+    }
+  },
+  "aero": {
+    "source": "xfl polar @492382 V=16.0",
+    "plant": "plant.json",
+    "trim_speed_mps": 18.0
+  },
+  "controls": [
+    {
+      "name": "aileron",
+      "type": "aileron",
+      "max_deg": 20
+    },
+    {
+      "name": "elevator",
+      "type": "elevator",
+      "max_deg": 20
+    },
+    {
+      "name": "rudder",
+      "type": "rudder",
+      "max_deg": 20
+    },
+    {
+      "name": "flap",
+      "type": "flap",
+      "max_deg": 20
+    }
+  ],
+  "propulsion": {
+    "motors": [
+      {
+        "name": "edf",
+        "x": 1.0,
+        "y": 0.0,
+        "z": 0.0,
+        "thrust_max_n": 35.0
+      }
+    ]
+  },
+  "fc": {
+    "px4": {
+      "model": "plane",
+      "airframe_id": 1030
+    },
+    "ardupilot": {
+      "frame": "plane"
+    }
+  },
+  "validation": {
+    "report": "report/report.md"
+  }
+}

@@ -1,0 +1,623 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<explane version="1.0">
+    <Units>
+        <length_unit_to_meter>1</length_unit_to_meter>
+        <mass_unit_to_kg>1</mass_unit_to_kg>
+    </Units>
+    <Plane>
+        <Name>T8_base</Name>
+        <Description>From BWB(25).T7_wings.p3d (VSP x0.1 = m, tol 0.002 m)</Description>
+        <Inertia>
+            <Point_Mass>
+                <Tag>MTOW_CoG</Tag>
+                <Mass>6.800</Mass>
+                <coordinates>0.78, 0, 0</coordinates>
+            </Point_Mass>
+        </Inertia>
+        <has_body>false</has_body>
+        <wing>
+            <Name>Main Wing</Name>
+            <Type>MAINWING</Type>
+            <Color><red>60</red><green>120</green><blue>200</blue><alpha>255</alpha></Color>
+            <Description />
+            <Position>0.00000, 0.00000, -0.00012</Position>
+            <Tilt_angle>0.000</Tilt_angle>
+            <Symetric>true</Symetric>
+            <isFin>false</isFin>
+            <isDoubleFin>false</isDoubleFin>
+            <isSymFin>false</isSymFin>
+            <Inertia><Volume_Mass>0.000</Volume_Mass></Inertia>
+            <Sections>
+<Section>
+                    <y_position>0.00000</y_position>
+                    <Chord>1.52346</Chord>
+                    <xOffset>0.00000</xOffset>
+                    <Dihedral>0.695</Dihedral>
+                    <Twist>-0.001</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.01049</y_position>
+                    <Chord>1.50680</Chord>
+                    <xOffset>0.01099</xOffset>
+                    <Dihedral>1.977</Dihedral>
+                    <Twist>0.050</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.02099</y_position>
+                    <Chord>1.48433</Chord>
+                    <xOffset>0.02779</xOffset>
+                    <Dihedral>3.106</Dihedral>
+                    <Twist>0.111</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.03150</y_position>
+                    <Chord>1.45675</Chord>
+                    <xOffset>0.04971</xOffset>
+                    <Dihedral>4.372</Dihedral>
+                    <Twist>0.183</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.04733</y_position>
+                    <Chord>1.40677</Chord>
+                    <xOffset>0.09122</xOffset>
+                    <Dihedral>5.536</Dihedral>
+                    <Twist>0.312</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.05791</y_position>
+                    <Chord>1.36814</Chord>
+                    <xOffset>0.12419</xOffset>
+                    <Dihedral>6.585</Dihedral>
+                    <Twist>0.414</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.07385</y_position>
+                    <Chord>1.30302</Chord>
+                    <xOffset>0.18085</xOffset>
+                    <Dihedral>7.813</Dihedral>
+                    <Twist>0.592</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.08987</y_position>
+                    <Chord>1.22945</Chord>
+                    <xOffset>0.24598</xOffset>
+                    <Dihedral>9.191</Dihedral>
+                    <Twist>0.809</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.10064</y_position>
+                    <Chord>1.17404</Chord>
+                    <xOffset>0.29578</xOffset>
+                    <Dihedral>-6.781</Dihedral>
+                    <Twist>0.998</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.10594</y_position>
+                    <Chord>1.12359</Chord>
+                    <xOffset>0.31307</xOffset>
+                    <Dihedral>-7.296</Dihedral>
+                    <Twist>1.002</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.11125</y_position>
+                    <Chord>1.06841</Chord>
+                    <xOffset>0.33130</xOffset>
+                    <Dihedral>-7.848</Dihedral>
+                    <Twist>1.016</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.11658</y_position>
+                    <Chord>1.00912</Chord>
+                    <xOffset>0.35056</xOffset>
+                    <Dihedral>-8.745</Dihedral>
+                    <Twist>1.033</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.12727</y_position>
+                    <Chord>0.88062</Chord>
+                    <xOffset>0.39251</xOffset>
+                    <Dihedral>-9.600</Dihedral>
+                    <Twist>1.080</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.14341</y_position>
+                    <Chord>0.67772</Chord>
+                    <xOffset>0.46078</xOffset>
+                    <Dihedral>-8.862</Dihedral>
+                    <Twist>1.189</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.14876</y_position>
+                    <Chord>0.61334</Chord>
+                    <xOffset>0.48246</xOffset>
+                    <Dihedral>-7.840</Dihedral>
+                    <Twist>1.243</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.15409</y_position>
+                    <Chord>0.55319</Chord>
+                    <xOffset>0.50247</xOffset>
+                    <Dihedral>-6.605</Dihedral>
+                    <Twist>1.308</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.15939</y_position>
+                    <Chord>0.49830</Chord>
+                    <xOffset>0.52042</xOffset>
+                    <Dihedral>-5.340</Dihedral>
+                    <Twist>1.384</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.16466</y_position>
+                    <Chord>0.44914</Chord>
+                    <xOffset>0.53623</xOffset>
+                    <Dihedral>-4.053</Dihedral>
+                    <Twist>1.471</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.16992</y_position>
+                    <Chord>0.40619</Chord>
+                    <xOffset>0.54986</xOffset>
+                    <Dihedral>-2.745</Dihedral>
+                    <Twist>1.567</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.17515</y_position>
+                    <Chord>0.36989</Chord>
+                    <xOffset>0.56123</xOffset>
+                    <Dihedral>-1.433</Dihedral>
+                    <Twist>1.669</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.18038</y_position>
+                    <Chord>0.34065</Chord>
+                    <xOffset>0.57032</xOffset>
+                    <Dihedral>-0.248</Dihedral>
+                    <Twist>1.770</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.18561</y_position>
+                    <Chord>0.31837</Chord>
+                    <xOffset>0.57734</xOffset>
+                    <Dihedral>0.739</Dihedral>
+                    <Twist>1.862</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.19084</y_position>
+                    <Chord>0.30267</Chord>
+                    <xOffset>0.58264</xOffset>
+                    <Dihedral>1.529</Dihedral>
+                    <Twist>1.936</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>0.19607</y_position>
+                    <Chord>0.29317</Chord>
+                    <xOffset>0.58654</xOffset>
+                    <Dihedral>2.122</Dihedral>
+                    <Twist>1.983</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.20131</y_position>
+                    <Chord>0.28952</Chord>
+                    <xOffset>0.58940</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>1.997</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>2</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.27325</y_position>
+                    <Chord>0.27816</Chord>
+                    <xOffset>0.62234</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>1.877</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.27625</y_position>
+                    <Chord>0.27768</Chord>
+                    <xOffset>0.62371</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>1.872</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>8</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.56650</y_position>
+                    <Chord>0.23184</Chord>
+                    <xOffset>0.75661</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>1.389</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.56951</y_position>
+                    <Chord>0.23136</Chord>
+                    <xOffset>0.75799</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>1.384</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>4</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.73865</y_position>
+                    <Chord>0.20464</Chord>
+                    <xOffset>0.83544</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>1.103</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.74165</y_position>
+                    <Chord>0.20417</Chord>
+                    <xOffset>0.83681</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>1.098</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>16</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>1.35218</y_position>
+                    <Chord>0.10774</Chord>
+                    <xOffset>1.11635</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>0.082</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>1.35518</y_position>
+                    <Chord>0.10726</Chord>
+                    <xOffset>1.11773</xOffset>
+                    <Dihedral>2.380</Dihedral>
+                    <Twist>0.077</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>1.40223</y_position>
+                    <Chord>0.09983</Chord>
+                    <xOffset>1.13927</xOffset>
+                    <Dihedral>12.784</Dihedral>
+                    <Twist>-0.001</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>1.41824</y_position>
+                    <Chord>0.09624</Chord>
+                    <xOffset>1.14902</xOffset>
+                    <Dihedral>34.182</Dihedral>
+                    <Twist>-0.575</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>1.44791</y_position>
+                    <Chord>0.08662</Chord>
+                    <xOffset>1.17112</xOffset>
+                    <Dihedral>56.569</Dihedral>
+                    <Twist>-1.523</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>2</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+<Section>
+                    <y_position>1.56503</y_position>
+                    <Chord>0.04992</Chord>
+                    <xOffset>1.23927</xOffset>
+                    <Dihedral>0.000</Dihedral>
+                    <Twist>-0.001</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+            </Sections>
+        </wing>
+        <wing>
+            <Name>Rear Joined Wing</Name>
+            <Type>ELEVATOR</Type>
+            <Color><red>200</red><green>120</green><blue>60</blue><alpha>255</alpha></Color>
+            <Description></Description>
+            <Position>1.43448, 0.00000, 0.28000</Position>
+            <Tilt_angle>0.000</Tilt_angle>
+            <Symetric>true</Symetric>
+            <isFin>false</isFin>
+            <isDoubleFin>false</isDoubleFin>
+            <isSymFin>false</isSymFin>
+            <Inertia><Volume_Mass>0.000</Volume_Mass></Inertia>
+            <Sections>
+                <Section>
+                    <y_position>0.00000</y_position>
+                    <Chord>0.28000</Chord>
+                    <xOffset>0.00000</xOffset>
+                    <Dihedral>-10.789</Dihedral>
+                    <Twist>-1.965</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>17</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>NACA 0012</Left_Side_FoilName>
+                    <Right_Side_FoilName>NACA 0012</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.28504</y_position>
+                    <Chord>0.25000</Chord>
+                    <xOffset>-0.11321</xOffset>
+                    <Dihedral>-30.356</Dihedral>
+                    <Twist>-1.849</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>23</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>NACA 0012</Left_Side_FoilName>
+                    <Right_Side_FoilName>NACA 0012</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.70224</y_position>
+                    <Chord>0.18000</Chord>
+                    <xOffset>-0.63981</xOffset>
+                    <Dihedral>0.000</Dihedral>
+                    <Twist>1.467</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>MH 60</Left_Side_FoilName>
+                    <Right_Side_FoilName>MH 60</Right_Side_FoilName>
+                </Section>
+            </Sections>
+        </wing>
+        <wing>
+            <Name>Fin</Name>
+            <Type>FIN</Type>
+            <Color><red>90</red><green>170</green><blue>90</blue><alpha>255</alpha></Color>
+            <Description></Description>
+            <Position>0.82597, 0.00000, 0.00000</Position>
+            <Tilt_angle>0.000</Tilt_angle>
+            <Symetric>true</Symetric>
+            <isFin>true</isFin>
+            <isDoubleFin>false</isDoubleFin>
+            <isSymFin>false</isSymFin>
+            <Inertia><Volume_Mass>0.000</Volume_Mass></Inertia>
+            <Sections>
+                <Section>
+                    <y_position>0.00000</y_position>
+                    <Chord>0.59803</Chord>
+                    <xOffset>0.00000</xOffset>
+                    <Dihedral>0.000</Dihedral>
+                    <Twist>-0.000</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>29</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>NACA 0012</Left_Side_FoilName>
+                    <Right_Side_FoilName>NACA 0012</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.28000</y_position>
+                    <Chord>0.33720</Chord>
+                    <xOffset>0.55407</xOffset>
+                    <Dihedral>0.000</Dihedral>
+                    <Twist>-0.000</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>11</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>NACA 0012</Left_Side_FoilName>
+                    <Right_Side_FoilName>NACA 0012</Right_Side_FoilName>
+                </Section>
+                <Section>
+                    <y_position>0.38000</y_position>
+                    <Chord>0.30000</Chord>
+                    <xOffset>0.69720</xOffset>
+                    <Dihedral>0.000</Dihedral>
+                    <Twist>-0.000</Twist>
+                    <x_number_of_panels>13</x_number_of_panels>
+                    <x_panel_distribution>COSINE</x_panel_distribution>
+                    <y_number_of_panels>1</y_number_of_panels>
+                    <y_panel_distribution>UNIFORM</y_panel_distribution>
+                    <Left_Side_FoilName>NACA 0010</Left_Side_FoilName>
+                    <Right_Side_FoilName>NACA 0010</Right_Side_FoilName>
+                </Section>
+            </Sections>
+        </wing>
+    </Plane>
+</explane>

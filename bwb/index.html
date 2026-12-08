@@ -1,0 +1,938 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="bwb.css"><script src="report-enhancements.js" defer></script>
+<title>Mother Goose BWB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@600;800&display=swap">
+<style>
+/* Layout: drafting-sheet report. Sticky chapter index on the left, one reading column, figures break wider. Accent = the aircraft's own magenta + navy livery. */
+:root {
+  --paper: #f3f5f6;
+  --panel: #ffffff;
+  --ink: #121d27;
+  --ink-2: #48586a;
+  --ink-3: #6d7c8b;
+  --rule: #cdd5dc;
+  --rule-2: #e3e8ec;
+  --accent: #a8167a;
+  --navy: #233f8c;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --bar: #8c9aa8;
+  --f-display: "Noto Serif KR", "Nanum Myeongjo", Georgia, serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.55rem;
+  --step-3: 2.1rem;
+  --step-4: clamp(2.3rem, 5vw, 3.4rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e141a; --panel: #151d25; --ink: #e5ebef; --ink-2: #a4b3bf; --ink-3: #7f8f9c;
+    --rule: #2b3743; --rule-2: #1f2932; --accent: #e467bd; --navy: #8fa8f0;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --bar: #5d6c79; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e141a; --panel: #151d25; --ink: #e5ebef; --ink-2: #a4b3bf; --ink-3: #7f8f9c;
+  --rule: #2b3743; --rule-2: #1f2932; --accent: #e467bd; --navy: #8fa8f0;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --bar: #5d6c79; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: var(--step-0); line-height: 1.75; word-break: keep-all; overflow-wrap: break-word; }
+a { color: var(--navy); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h2 { font-size: var(--step-3); font-weight: 800; }
+h3 { font-size: var(--step-1); font-weight: 600; margin-top: 0.4rem; }
+h4 { font-size: var(--step-0); font-weight: 600; margin: 0.6rem 0 0; }
+p { margin: 0; }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; max-width: 1180px; margin: 0 auto; padding-block: 0 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); align-self: start; max-height: 100vh; overflow-y: auto; padding-block: 28px; font-size: var(--step--1); }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: grid; grid-template-columns: 2.2em 1fr; gap: 4px; padding: 4px 8px; border-radius: 4px; color: var(--ink-2); text-decoration: none; line-height: 1.45; }
+nav.toc a:hover { background: var(--rule-2); color: var(--ink); }
+nav.toc a.on { color: var(--ink); background: var(--rule-2); }
+nav.toc a .n { font-family: var(--f-mono); color: var(--ink-3); }
+nav.toc a.extra .n { color: var(--accent); }
+nav.toc .grp { margin: 14px 8px 4px; }
+main { min-width: 0; display: grid; gap: 88px; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 32px; padding-top: 40px; align-items: end; }
+.hero h1 { font-size: var(--step-4); font-weight: 800; letter-spacing: -0.01em; }
+.hero h1 small { display: block; font-family: var(--f-body); font-size: var(--step-1); font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-top: 8px; }
+.hero .lede { margin-top: 18px; color: var(--ink-2); max-width: 36em; }
+.hero figure { margin: 0; }
+.hero img { width: 100%; border-radius: 6px; display: block; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.badge { font-size: var(--step--1); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 12px; color: var(--ink-2); background: var(--panel); }
+.badge.award { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: var(--step--1); }
+
+/* title block, like a drawing sheet */
+.titleblock { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1.5px solid var(--ink); background: var(--panel); }
+.titleblock > div { padding: 10px 14px; border-right: 1px solid var(--rule); min-width: 0; }
+.titleblock > div:last-child { border-right: 0; }
+.titleblock .k { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.titleblock .v { font-family: var(--f-mono); font-size: var(--step-1); font-weight: 500; font-variant-numeric: tabular-nums; }
+.titleblock .v small { font-size: var(--step--1); color: var(--ink-2); margin-left: 2px; }
+
+/* sections */
+section { display: grid; gap: 22px; scroll-margin-top: 24px; }
+.sec-head { display: grid; gap: 6px; border-top: 1.5px solid var(--ink); padding-top: 14px; }
+.sec-head .eyebrow b { color: var(--ink); font-weight: 500; }
+.sec-head.extra { border-top-color: var(--accent); }
+.sec-head.extra .eyebrow b { color: var(--accent); }
+.prose { display: grid; gap: 14px; max-width: 46em; }
+.prose p { color: var(--ink); }
+.note { font-size: var(--step--1); color: var(--ink-2); }
+.callout { border-left: 3px solid var(--accent); background: var(--panel); padding: 14px 18px; border-radius: 0 6px 6px 0; display: grid; gap: 8px; max-width: 46em; }
+.callout.navy { border-left-color: var(--navy); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; align-items: start; }
+.cols > * { min-width: 0; }
+
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 4px; }
+figure.drawing img { background: #ffffff; padding: 8px; border: 1px solid var(--rule); }
+figcaption { font-size: var(--step--1); color: var(--ink-2); }
+figcaption b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); margin-right: 6px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.gallery img { aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery.tall img { aspect-ratio: 3 / 4; }
+
+/* tables */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); background: var(--panel); }
+th, td { border-bottom: 1px solid var(--rule-2); padding: 7px 12px; text-align: left; vertical-align: top; }
+thead th { border-bottom: 1.5px solid var(--ink); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+caption { caption-side: top; text-align: left; font-size: var(--step--1); color: var(--ink-2); padding-bottom: 6px; }
+caption b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); margin-right: 6px; }
+tr.hl td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+/* equations */
+.eq { font-family: var(--f-mono); font-size: 0.95rem; background: var(--panel); border: 1px solid var(--rule-2); border-radius: 4px; padding: 10px 14px; overflow-x: auto; white-space: nowrap; }
+.eq .t { color: var(--ink-3); float: right; margin-left: 24px; }
+
+/* key numbers */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 0; border: 1px solid var(--rule); background: var(--panel); }
+.kpi { padding: 12px 16px; border-right: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); display: grid; gap: 2px; }
+.kpi .k { font-size: var(--step--1); color: var(--ink-2); }
+.kpi .v { font-family: var(--f-mono); font-size: var(--step-2); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi .v small { font-size: var(--step--1); color: var(--ink-2); }
+.kpi .s { font-size: 0.75rem; color: var(--ink-3); }
+
+/* charts */
+.chart { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 14px 8px; display: grid; gap: 6px; min-width: 0; }
+.chart h4 { margin: 0; font-family: var(--f-body); font-size: var(--step--1); font-weight: 600; }
+.chart .sub { font-size: 0.75rem; color: var(--ink-3); margin-top: -4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.75rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 2px; border-radius: 2px; display: inline-block; }
+.plot { position: relative; width: 100%; }
+.plot svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.plot text { font-family: var(--f-mono); font-size: 11px; fill: var(--ink-3); }
+.plot .axis-t { fill: var(--ink-2); font-family: var(--f-body); }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font-family: var(--f-mono); font-size: 11.5px; line-height: 1.5; padding: 6px 9px; border-radius: 4px; white-space: nowrap; z-index: 2; }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+details { font-size: var(--step--1); }
+details summary { cursor: pointer; color: var(--ink-2); }
+details .tbl { margin-top: 8px; }
+
+/* pipeline diagram */
+.pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; counter-reset: st; }
+.pipe div { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-size: var(--step--1); display: grid; gap: 4px; }
+.pipe div b { font-family: var(--f-mono); font-weight: 500; color: var(--accent); font-size: 0.75rem; }
+.pipe code { font-family: var(--f-mono); font-size: 0.75rem; color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* gantt */
+.gantt { display: grid; grid-template-columns: minmax(118px, 160px) repeat(13, minmax(22px, 1fr)); font-size: 0.75rem; background: var(--panel); border: 1px solid var(--rule); min-width: 520px; }
+.gantt > div { border-bottom: 1px solid var(--rule-2); border-right: 1px solid var(--rule-2); padding: 3px 6px; min-height: 26px; }
+.gantt .h { font-family: var(--f-mono); color: var(--ink-3); text-align: center; padding: 3px 0; }
+.gantt .lab { color: var(--ink-2); white-space: nowrap; }
+.gantt .on { background: var(--bar); }
+.gantt .m { grid-column: span 4; }
+.gantt .m5 { grid-column: span 5; }
+
+.issues { display: grid; gap: 14px; }
+.issue { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--rule); background: var(--panel); border-radius: 6px; overflow: hidden; }
+.issue > div { padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.issue > div + div { border-left: 1px solid var(--rule); }
+.issue .lbl { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.issue .lbl.fix { color: var(--navy); }
+
+footer { border-top: 1.5px solid var(--ink); padding-top: 16px; display: grid; gap: 10px; font-size: var(--step--1); color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  nav.toc { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
+  .titleblock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .titleblock > div:nth-child(3n) { border-right: 0; }
+  .titleblock > div:nth-child(-n+3) { border-bottom: 1px solid var(--rule); }
+  main { gap: 64px; }
+}
+@media (max-width: 560px) {
+  .titleblock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .titleblock > div { border-bottom: 1px solid var(--rule); }
+  .titleblock > div:nth-child(3n) { border-right: 1px solid var(--rule); }
+  .titleblock > div:nth-child(2n) { border-right: 0; }
+  .issue { grid-template-columns: minmax(0, 1fr); }
+  .issue > div + div { border-left: 0; border-top: 1px solid var(--rule); }
+}
+</style></head><body><header class="bwb-bar"><a href="../">RBCC0113</a><nav aria-label="BWB 메뉴"><a href="#concept">설계</a><a href="#openvsp">공력 해석</a><a href="#drawings">도면</a><a href="#videos">영상</a><a href="archive.html">원본 자료실</a></nav></header>
+
+<div class="shell">
+<nav class="toc" aria-label="목차">
+  <div class="eyebrow grp">Report</div>
+  <ol>
+    <li><a href="#concept"><span class="n">01</span>설계 개념 및 목표</a></li>
+    <li><a href="#sizing"><span class="n">02</span>초기 설계 파라미터</a></li>
+    <li><a href="#geometry"><span class="n">03</span>형상 설계</a></li>
+    <li><a href="#aero"><span class="n">04</span>공력 해석</a></li>
+  </ol>
+  <div class="eyebrow grp">추가 해석</div>
+  <ol>
+    <li><a class="extra" href="#openvsp"><span class="n">A</span>OpenVSP · VSPAERO</a></li>
+    <li><a class="extra" href="#xflr5"><span class="n">B</span>XFLR5</a></li>
+    <li><a class="extra" href="#compare"><span class="n">C</span>해석 결과 비교</a></li>
+  </ol>
+  <div class="eyebrow grp">Report</div>
+  <ol>
+    <li><a href="#structure"><span class="n">05</span>구조 설계</a></li>
+    <li><a href="#performance"><span class="n">06</span>비행 성능</a></li>
+    <li><a href="#stability"><span class="n">07</span>안정성</a></li>
+    <li><a href="#drawings"><span class="n">08</span>도면 및 주요 제원</a></li>
+    <li><a href="#weight"><span class="n">09</span>중량 예측</a></li>
+    <li><a href="#build"><span class="n">10</span>제작</a></li>
+    <li><a href="#flight"><span class="n">11</span>시험 비행</a></li>
+  </ol>
+<ul class="report-extra"><li><a href="#videos">비행 영상 4편</a></li><li><a href="archive.html">도면·원본 자료실</a></li></ul></nav>
+
+<main>
+<header class="hero" id="top">
+  <div>
+    <div class="eyebrow">제26회 전국 대학생 자작모형항공기 경진대회 · 고정익 창작 부문 · 2025</div>
+    <h1 style="margin-top:12px">Mother Goose<small>3 m급 Blended Wing Body + Joined Wing, 2 × 90 mm EDF 추진</small></h1>
+    <p class="lede">충남대학교 항공우주공학과 비행기 동아리 飛틀S의 DuctDuct 팀이 설계하고 제작한 창작기입니다. 동체와 날개를 하나로 합친 BWB 형상에 종횡비 11.98의 긴 주익을 쓰고, 그 주익을 후방의 전진익(Joined Wing)으로 수직미익과 이어 구조 강성을 보완했습니다. 추진은 동체 상부의 덕티드 팬 두 개가 맡습니다. 이 페이지는 대회 학술보고서 전체 내용과, 대회 후 OpenVSP와 XFLR5로 추가로 수행한 공력 해석 결과를 함께 정리한 것입니다.</p>
+    <div class="badges">
+      <span class="badge award">장려상 · 고정익 창작 부문</span>
+      <span class="badge">본선 비행심사 2025.08.30 · 경남 고성</span>
+      <span class="badge">팀 DuctDuct</span>
+    </div>
+    <div class="links">
+      <a href="https://youtu.be/1LJJETUUHeY" target="_blank" rel="noopener">본선 비행 영상 (YouTube) ↗</a>
+      <a href="https://naver.me/GJ5Ev6kr" target="_blank" rel="noopener">팀 및 항공기 소개 영상 ↗</a>
+    </div>
+  </div>
+  <figure>
+    <img src="img/hero_taxi.jpg" alt="활주로 옆에 놓인 Mother Goose. 보라색 BWB 동체, 넓게 펼친 주익, 수직미익과 조인드 윙, 두 개의 EDF가 보인다." width="1080" height="900">
+    <figcaption>이륙 전 Mother Goose. BWB 동체 위로 두 개의 EDF와 수직미익, 주익과 이어진 조인드 윙.</figcaption>
+  </figure>
+  <div class="titleblock" role="list" aria-label="주요 제원">
+    <div role="listitem"><div class="k">Wing span</div><div class="v">2980<small>mm</small></div></div>
+    <div role="listitem"><div class="k">Length</div><div class="v">1872.5<small>mm</small></div></div>
+    <div role="listitem"><div class="k">Aspect ratio</div><div class="v">11.98</div></div>
+    <div role="listitem"><div class="k">Weight (est.)</div><div class="v">6.4–6.5<small>kg</small></div></div>
+    <div role="listitem"><div class="k">T/W</div><div class="v">1.1</div></div>
+    <div role="listitem"><div class="k">Airfoil</div><div class="v">MH-60<small>/ 0012</small></div></div>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="concept">
+  <div class="sec-head"><div class="eyebrow"><b>01</b> · 설계 개념 및 설계 목표</div><h2>BWB의 효율, Joined Wing의 강성</h2></div>
+  <div class="prose">
+    <h3>설계 개요</h3>
+    <p>Wing Span 3 m의 혼합익기(Blended Wing Body, BWB) 무인기 개념을 분석하고 제작했습니다. 안정적인 비행을 위해 높은 종횡비(AR)를 채택했고, 그에 따른 구조적 불안정성을 보완하기 위해 Joined Wing 구조를 더했습니다. 예상 중량은 6.4 kg, 추진은 Electric Ducted Fan(EDF) 2개로 약 1.1의 추력 대 중량비(T/W)를 확보했습니다. 주익과 동체에는 리플렉스형 MH-60 에어포일을, 수직·수평미익에는 NACA 0012를 사용해 BWB 플랫폼의 장점과 전통적인 항공기의 안정성을 결합했습니다.</p>
+    <h3>주요 분석 결과</h3>
+    <p>BWB 항공기의 고질적인 문제인 종방향 불안정성을 수평안정판(조인드 윙)을 도입해 선제적으로 해결했습니다. 이 구성은 예측 가능한 피치 안정성을 보장합니다. 높은 T/W는 기동성과 단거리 이착륙(STOL) 성능의 여지를 주고, BWB 형상 자체는 높은 양항비(L/D)를 기대하게 합니다.</p>
+    <h3>핵심 도전 과제와 권고 사항</h3>
+    <p>꼬리날개가 약한 BWB 계열에 공통으로 나타나는 가로-방향(yaw-roll) 불안정성, 즉 더치 롤 감쇠 부족과 요 제어 권한 부족이 가장 큰 약점입니다. 보고서는 두 EDF를 이용한 추력 편향 제어(Thrust Vectoring Control, TVC)와 디지털 비행 제어 시스템(FCS)의 결합으로 이를 완화할 수 있다고 결론 내렸습니다. 실제 기체에는 상·하부 러더가 달린 대형 수직미익을 두어 방향 안정성을 확보했습니다.</p>
+  </div>
+
+  <div class="cols">
+    <div class="callout navy">
+      <h4 style="margin:0">BWB · MH-60</h4>
+      <p class="note">BWB는 중앙에서 날개 끝으로 갈수록 에어포일 두께가 크게 달라지는 것이 특징입니다. 리플렉스드 에어포일 MH-60은 받음각 0°에서 공력중심 피칭 모멘트 계수 C<sub>m,0</sub>가 0에 가깝거나 양수여서 기수를 숙이려는 모멘트를 상쇄합니다. 최대 두께는 시위의 10.1%로 구조 강성과 내부 용적을 확보합니다. 대신 리플렉스 캠버 때문에 최대 양력계수가 낮아 이착륙 속도와 활주거리가 늘어납니다.</p>
+    </div>
+    <div class="callout navy">
+      <h4 style="margin:0">큰 AR · Washout</h4>
+      <p class="note">높은 AR로 순항 시 유도항력을 줄이고 양항비를 키웁니다. AR이 커지면 날개 뿌리 굽힘 모멘트가 커지므로, 날개 끝 받음각을 약 2° 낮추는 washout으로 날개 끝 실속을 늦춥니다. 높은 AR 날개는 롤 조종에 둔감하기 때문에 보조익의 비율과 위치를 조정했습니다.</p>
+    </div>
+    <div class="callout navy">
+      <h4 style="margin:0">Joined Wing</h4>
+      <p class="note">가늘고 긴 고AR 날개의 처짐을 줄이고 spanwise 강성을 높이기 위해 날개 사이를 트러스처럼 잇는 Joined Wing을 채택했습니다. 후방 전진익은 주익 downwash의 영향을 받아 실제 받음각이 줄고 유도항력 간섭이 생깁니다. 이를 MH-60의 후방 압력 회복 특성과 wingtip washout으로 완화했습니다.</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <figure class="drawing">
+      <img src="img/r08_1.jpg" alt="임무 분석도: 이륙, 0 스로틀 활공, 저공 통과, 루프, 착륙" loading="lazy" width="1024" height="315">
+      <figcaption><b>Fig. 4</b>임무 분석도. 이륙 → 선회 → 0 Throttle Gliding → Low-Pass → Loop → 착륙.</figcaption>
+    </figure>
+    <div class="tbl">
+      <table>
+        <caption><b>Table 1</b>비행 환경 분석 (경남 고성 드론비행시험센터)</caption>
+        <tbody>
+          <tr><th>운용 지역</th><td>경남 고성</td><th>운용 일정</th><td>2025년 8월</td></tr>
+          <tr><th>운용 지역 온도</th><td class="num">25.8 °C</td><th>공기밀도</th><td class="num">1.225 kg/m³</td></tr>
+          <tr><th>Reynolds Number</th><td class="num">4.19 × 10⁵</td><th>비행 속도</th><td class="num">16.44 m/s</td></tr>
+          <tr><th>Mach Number</th><td class="num">0.048</td><th>기준 시위</th><td class="num">0.312 m</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:8px">해발고도 약 450 m는 계산을 단순화하기 위해 0 m로 두었습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="sizing">
+  <div class="sec-head"><div class="eyebrow"><b>02</b> · 설계 파라미터의 초기 추정</div><h2>유사 기종에서 출발한 사이징</h2></div>
+  <div class="prose">
+    <p>Joined Wing 형상의 RC 항공기 중 같은 동아리에서 제작한 ‘NARSHA’와 ‘난다고래’의 파라미터를 참고했습니다. EDF와 ESC 등 추가 기자재의 무게와 3000 mm 윙스팬을 고려해 예측 중량을 6 kg으로 잡았습니다. 이를 주익 면적 65.45 dm²로 나누면 익면하중은 91.67 g/dm²이고, BWB 형상으로 동체까지 포함한 면적 95.15 dm²를 쓰면 63.06 g/dm²입니다.</p>
+    <p>개별 추력 3.4 kg의 EDF 2개로 총 추력은 6.8 kg, 추력 대 중량비는 1.13입니다. 유사 기종(0.8, 0.95)보다 큰 1 이상의 T/W를 갖습니다.</p>
+  </div>
+  <div class="cols">
+    <div class="tbl">
+      <table>
+        <caption><b>Table 2</b>유사 기종 조사</caption>
+        <thead><tr><th>기종</th><th class="num">NARSHA</th><th class="num">난다고래</th><th class="num">Mother Goose</th></tr></thead>
+        <tbody>
+          <tr><td>Span [mm]</td><td class="num">2200</td><td class="num">2040</td><td class="num">2980</td></tr>
+          <tr><td>Wing Area [m²]</td><td class="num">0.484</td><td class="num">0.5192</td><td class="num">0.6545</td></tr>
+          <tr><td>Aspect Ratio</td><td class="num">10</td><td class="num">9.71</td><td class="num">11.98</td></tr>
+          <tr><td>Thrust-to-weight</td><td class="num">0.8</td><td class="num">0.95</td><td class="num">1.13</td></tr>
+          <tr><td>MTOW [kg]</td><td class="num">2.5</td><td class="num">3.81</td><td class="num">6.0–6.5</td></tr>
+          <tr><td>Wing Loading [g/dm²]</td><td class="num">53.5</td><td class="num">73.38</td><td class="num">91.67</td></tr>
+          <tr><td>Dihedral [deg]</td><td class="num">2</td><td class="num">24</td><td class="num">2.5</td></tr>
+          <tr><td>Sweep-back [deg]</td><td class="num">30</td><td class="num">29</td><td class="num">24.57</td></tr>
+          <tr><td>Thrust [kg]</td><td class="num">2.15</td><td class="num">3.8</td><td class="num">6.8</td></tr>
+          <tr><td>Airfoil</td><td class="num">NACA4415</td><td class="num">Clark Y</td><td class="num">MH-60</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <caption><b>Table 3</b>모터 및 탑재 장비</caption>
+        <thead><tr><th>구분</th><th>모델 / 특성</th><th class="num">무게</th></tr></thead>
+        <tbody>
+          <tr><td>덕트 팬 모터</td><td>DFLY-MODEL 5290-KV2200 (3280-2200 KV Inrunner BLDC), 추력 3.3–3.4 kg</td><td class="num">300 g</td></tr>
+          <tr><td>수신기</td><td>TX16S용 R88 V2 8채널, DSSS + FHSS</td><td class="num">11 g</td></tr>
+          <tr><td>변속기 1</td><td>100 A, BEC 5 V @ 7 A</td><td class="num">92 g</td></tr>
+          <tr><td>변속기 2</td><td>100 A, BEC 5 V @ 5 A</td><td class="num">82 g</td></tr>
+          <tr><td>배터리</td><td>22.2 V (6S) 5200 mAh</td><td class="num">751 g</td></tr>
+          <tr><td>서보 1</td><td>Hitec D145SW, 6.0 kg·cm</td><td class="num">24 g</td></tr>
+          <tr><td>서보 2</td><td>B53CHL V2, 최대 약 29 kg·cm</td><td class="num">69.5 g</td></tr>
+          <tr><td>서보 3</td><td>Turnigy TGY-811, 8.2 kg·cm</td><td class="num">30 g</td></tr>
+          <tr><td>서보 4</td><td>Hitec D950TW, 35 kg·cm</td><td class="num">68 g</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="geometry">
+  <div class="sec-head"><div class="eyebrow"><b>03</b> · 형상 설계</div><h2>주익, 미익, 동체, 착륙장치</h2></div>
+  <h3>주익</h3>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r12_1.jpg" alt="주익 평면 도면" loading="lazy" width="1142" height="355"><figcaption><b>Table 4</b>주익 형상. 좌우 각 2파트로 분할 제작.</figcaption></figure>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Main Wing</th><th class="num">값</th></tr></thead>
+        <tbody>
+          <tr><td>Span</td><td class="num">2.8 m</td></tr>
+          <tr><td>Root / Tip Chord</td><td class="num">0.29 / 0.155 m</td></tr>
+          <tr><td>AR</td><td class="num">11.98</td></tr>
+          <tr><td>Sweep Angle</td><td class="num">24.57°</td></tr>
+          <tr><td>Taper Ratio (root/tip)</td><td class="num">2.016</td></tr>
+          <tr><td>Dihedral</td><td class="num">2.5°</td></tr>
+          <tr><td>Incidence root / tip</td><td class="num">2° / 0°</td></tr>
+          <tr><td>Wing Area</td><td class="num">0.6545 m²</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="prose">
+    <p><b>AR.</b> AR을 키울수록 유도항력이 줄어 주익 항력이 감소하고, 저속에서도 충분한 양력을 낼 수 있어 11.98로 정했습니다. <b>Taper.</b> 2.01의 테이퍼 비로 날개 끝 받음각이 과도하게 커지지 않게 해 끝단 실속을 늦췄습니다. <b>후퇴각.</b> 아랫날개와 윗날개가 만나는 Joined Wing의 기하를 고려해 24.57°로 정했고, 후류 간섭 완화와 방향 안정성에 기여합니다. <b>상반각.</b> 2.5°로 기체가 기울면 좌우 양력 차로 복원 모멘트가 생기게 했습니다.</p>
+  </div>
+
+  <h3>에어포일: MH-60</h3>
+  <div class="cols">
+    <div class="prose">
+      <p>MH-60은 Martin Hepperle가 낮은 레이놀즈수에서의 조종 안정성과 제작성을 고려해 설계한 리플렉스 에어포일입니다. 일반 캠버형은 받음각이 커질수록 피치다운 모멘트가 커지지만, MH-60은 후방 캠버를 반전시켜 피칭 모멘트 곡선이 평탄합니다. 그래서 주익의 피칭 특성을 예측하기 쉽고 종안정성과 조종성을 확보할 수 있습니다.</p>
+      <p>단면이 두꺼워 서보, 리브, 벌크, 기자재를 날개 단면 안에 배치하기 좋습니다. 2024년 같은 동아리의 BWB 기체에서도 MH-60을 써서 공간과 이착륙·순항 안정성을 경험적으로 확인했습니다. 양력계수가 낮은 단점은 높은 AR, 가벼운 구조, 빠른 비행 속도로 보완했습니다.</p>
+      <figure class="drawing"><img src="img/r14_1.jpg" alt="MH-60 에어포일 형상" loading="lazy" width="1138" height="210"><figcaption><b>Fig. 4</b>MH-60 단면. 뒷전 쪽이 위로 휜 리플렉스 캠버.</figcaption></figure>
+    </div>
+    <div class="chart" id="ch-mh60-cl"></div>
+  </div>
+  <div class="cols">
+    <div class="chart" id="ch-mh60-polar"></div>
+    <div class="chart" id="ch-mh60-cm"></div>
+  </div>
+  <p class="note">MH-60 2D 해석은 XFoil 6.99로 수행했습니다 (Mach 0.05, N<sub>crit</sub> 9, 자유 천이). 순항 레이놀즈수 4.19 × 10⁵ 부근인 Re 200k / 400k / 600k를 비교했습니다.</p>
+
+  <h3>미익</h3>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r15_1.jpg" alt="수직미익 도면" loading="lazy" width="788" height="355"><figcaption><b>Table 5</b>수직미익. Span 0.4 m, Root/Tip 0.58/0.3 m, AR 0.754, Sweep 63.19°, 면적 0.146 m².</figcaption></figure>
+    <figure class="drawing"><img src="img/r15_2.jpg" alt="수평미익(조인드 윙 포함) 도면" loading="lazy" width="985" height="355"><figcaption><b>Table 6</b>수평미익. Span 1.274 m, Root/Tip 0.279/0.18 m, AR 5.90, Sweep 22.33°, Dihedral 22.06°, 붙임각 2°, 면적 0.3105 m².</figcaption></figure>
+  </div>
+
+  <h3>동체와 착륙장치</h3>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r16_1.jpg" alt="동체 측면 도면" loading="lazy" width="1138" height="498"><figcaption><b>Table 7</b>동체. 길이 1.55 m, 높이 0.156 m, 세장비 9.936.</figcaption></figure>
+    <figure class="drawing"><img src="img/r18_1.jpg" alt="착륙 장치 각도 도면" loading="lazy" width="1138" height="572"><figcaption><b>Table 8</b>착륙 장치. Tip-back 18°, Overturn 45.51°, Ground Clearance 16°.</figcaption></figure>
+  </div>
+  <div class="prose">
+    <p><b>Tip-back Angle</b>은 주바퀴 접지점과 무게중심이 이루는 각으로, 착륙 시 높은 받음각 자세에서 뒤로 넘어지지 않도록 15° 이상이어야 합니다. 여유를 더해 18°로 했습니다. <b>Overturn Angle</b>은 지상 활주 중 전복 경향의 척도로 63°를 넘지 않아야 하며, NARSHA와 난다고래의 도면을 참고해 45.51°로 정했습니다. <b>Ground Clearance Angle</b>은 이착륙 시 후방 동체가 지면에 닿지 않도록 15° 이상이 필요해 16°를 주었습니다.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="aero">
+  <div class="sec-head"><div class="eyebrow"><b>04</b> · 공력 해석 (대회 보고서)</div><h2>순항 받음각 4.5°에서의 양력과 항력</h2></div>
+  <div class="prose">
+    <p>대회 보고서 단계의 해석은 OpenVSP(VSPAERO)로 Re 4 × 10⁵, Mach 0.036 조건에서 계산한 결과를 곡선 근사해 사용했습니다.</p>
+  </div>
+  <div class="eq">L = ½ ρ V² S C<sub>L</sub><span class="t">(1)</span></div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r19_1.jpg" alt="보고서 CL-alpha 그래프" loading="lazy" width="906" height="394"><figcaption><b>Fig. 7</b>C<sub>L</sub>–α. C<sub>L</sub>(α) = 0.07991 + 0.05704 α</figcaption></figure>
+    <div class="prose">
+      <p>Trim 받음각 4.5°에서 C<sub>L</sub> = 0.05704 × 4.5 + 0.07991 = 0.3366입니다. 3D 효과를 고려하면 보통 70–80% 효율을 적용하지만, AR이 매우 크므로 90%를 적용해 C<sub>L</sub> = 0.3029로 보았습니다.</p>
+      <div class="eq">L = ½ × 1.225 × 16.44² × 0.3029 × 1.250 = 62.68 N ≈ 6.39 kgf</div>
+      <p>따라서 6.4 kgf 중량의 기체는 순항 가능하다고 판단했습니다.</p>
+    </div>
+  </div>
+  <div class="eq">D = ½ ρ V² S C<sub>D</sub>,&nbsp;&nbsp; C<sub>D</sub> = C<sub>D,i</sub> + C<sub>D,0</sub><span class="t">(2), (3)</span></div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r20_1.jpg" alt="보고서 유도항력 그래프" loading="lazy" width="906" height="395"><figcaption><b>Fig. 8</b>C<sub>D,i</sub>–α. C<sub>D,i</sub>(4.5°) = 0.00479</figcaption></figure>
+    <figure class="drawing"><img src="img/r21_1.jpg" alt="보고서 유해항력 그래프" loading="lazy" width="911" height="399"><figcaption><b>Fig. 9</b>C<sub>D,0</sub>–α. C<sub>D,0</sub>(4.5°) = 0.01805</figcaption></figure>
+  </div>
+  <div class="prose">
+    <p>항력은 유도항력과 유해항력의 비중이 크므로 나머지 성분은 무시했습니다. 순항 받음각 4.5°에서 총 항력계수는 0.023이고, 총 항력은 다음과 같습니다.</p>
+    <div class="eq">D = ½ × 1.225 × 16.44² × 0.023 × 1.25 = 4.75 N ≈ 0.48 kgf</div>
+    <p>추력 6.8 kgf에 비해 충분히 작아 비행에 문제가 없다고 판단했습니다.</p>
+  </div>
+</section>
+
+<!-- A -->
+<section id="openvsp">
+  <div class="sec-head extra"><div class="eyebrow"><b>A</b> · 추가 해석 · OpenVSP / VSPAERO</div><h2>설계 반복 T2 → T7과 VSPAERO 해석</h2></div>
+  <div class="prose">
+    <p>보고서 이후 OpenVSP 모델을 다듬으며 VSPAERO(VLM)로 다시 해석했습니다. 모델은 v1·v2 → T2 → T3 → T4 → T5(+윙렛 비교) → T6 → T7 순서로 반복했고, 각 단계에서 무게중심 위치를 바꿔 가며(X<sub>cg</sub> 0.85 → 0.78 → 0.74 → 0.78 m) 피칭 모멘트를 확인했습니다. 아래 형상은 T7의 PLOT3D 곡면 격자로 그린 것입니다. 파란색이 BWB 주익(동체 블렌딩 포함), 주황색이 후방 조인드 윙, 초록색이 수직미익입니다.</p>
+  </div>
+  <figure>
+    <img src="img/vsp_iso.png" alt="OpenVSP T7 모델 사선 뷰: 주익, 조인드 윙, 수직미익" width="1369" height="554">
+    <figcaption><b>OpenVSP T7</b>BWB 주익 · 후방 전진익(Joined Wing) · 수직미익. 단위 dm로 모델링, 웹 표기는 m로 환산.</figcaption>
+  </figure>
+  <div class="cols">
+    <figure><img src="img/vsp_top.png" alt="OpenVSP T7 모델 평면도" loading="lazy" width="1129" height="701"><figcaption><b>Top view</b>전폭 2.94 m, 기체 길이 1.82 m (날개 면만).</figcaption></figure>
+    <div class="tbl">
+      <table>
+        <caption><b>VSPAERO T6 설정</b>BWB(25).T6_DegenGeom.vspaero</caption>
+        <tbody>
+          <tr><td>S<sub>ref</sub></td><td class="num">0.9508 m²</td></tr>
+          <tr><td>c<sub>ref</sub> (MAC)</td><td class="num">0.621 m</td></tr>
+          <tr><td>b<sub>ref</sub></td><td class="num">2.80 m</td></tr>
+          <tr><td>X<sub>cg</sub> / Z<sub>cg</sub></td><td class="num">0.780 / 0.026 m</td></tr>
+          <tr><td>Mach</td><td class="num">0.044</td></tr>
+          <tr><td>Re (c<sub>ref</sub>)</td><td class="num">5.4 × 10⁵</td></tr>
+          <tr><td>α sweep</td><td class="num">−15° … +15°, 3° step</td></tr>
+          <tr><td>Wake</td><td class="num">64 nodes, 3 iter</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span class="k">C<sub>L,α</sub></span><span class="v">0.059<small>/deg</small></span><span class="s">α 0°→3°</span></div>
+    <div class="kpi"><span class="k">C<sub>L,0</sub></span><span class="v">0.099</span><span class="s">α = 0°</span></div>
+    <div class="kpi"><span class="k">Trim α (C<sub>m</sub> = 0)</span><span class="v">2.3<small>°</small></span><span class="s">X<sub>cg</sub> 0.78 m</span></div>
+    <div class="kpi"><span class="k">(L/D)<sub>max</sub></span><span class="v">15.9</span><span class="s">α = 6°</span></div>
+    <div class="kpi"><span class="k">dC<sub>m</sub>/dC<sub>L</sub></span><span class="v">−0.205</span><span class="s">정적 여유 ≈ 20% MAC</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="chart" id="ch-vsp-cl"></div>
+    <div class="chart" id="ch-vsp-cm"></div>
+  </div>
+  <div class="cols">
+    <div class="chart" id="ch-vsp-cd"></div>
+    <div class="chart" id="ch-vsp-ld"></div>
+  </div>
+  <details>
+    <summary>VSPAERO T6 데이터 표 보기</summary>
+    <div class="tbl" id="tbl-vsp"></div>
+  </details>
+  <div class="callout">
+    <p><b>해석.</b> C<sub>m</sub>–α 기울기가 음수이고 C<sub>m,0</sub>가 양수여서 X<sub>cg</sub> = 0.78 m에서 정적으로 안정하며, 받음각 약 2.3°에서 트림됩니다. 이 받음각에서 C<sub>L</sub> ≈ 0.24입니다. 최소 항력계수는 α = 0° 부근 0.0169이고, 양항비는 α = 6°에서 최대 15.9입니다. 큰 받음각으로 갈수록 유도항력이 빠르게 늘어 L/D가 떨어집니다.</p>
+  </div>
+
+  <h3>윙렛 비교 (T5 vs T5 + WL1)</h3>
+  <div class="prose">
+    <p>같은 T5 형상에 윙렛 WL1을 붙인 모델을 같은 조건(Mach 0.036, Re 4 × 10⁵, X<sub>cg</sub> 0.74 m)으로 해석했습니다. 두 해석은 기준 면적 설정이 같아서 계수를 직접 비교할 수 있습니다.</p>
+  </div>
+  <div class="cols">
+    <div class="chart" id="ch-wl-ld"></div>
+    <div class="tbl">
+      <table>
+        <caption><b>윙렛 효과</b>VSPAERO, 같은 기준값</caption>
+        <thead><tr><th>α</th><th class="num">L/D 기본</th><th class="num">L/D 윙렛</th><th class="num">ΔL/D</th><th class="num">ΔC<sub>D,i</sub></th></tr></thead>
+        <tbody id="wl-rows"></tbody>
+      </table>
+      <p class="note" style="margin-top:8px">순항 영역(α 3–9°)에서 윙렛은 유도항력을 6–9% 줄이고 양항비를 1.7–4.5% 높였습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- B -->
+<section id="xflr5">
+  <div class="sec-head extra"><div class="eyebrow"><b>B</b> · 추가 해석 · XFLR5</div><h2>OpenVSP 형상을 XFLR5로 옮겨 VLM 재해석</h2></div>
+  <div class="prose">
+    <p>VSPAERO와 독립적인 결과로 교차 검증하기 위해, OpenVSP T7 형상을 XFLR5 v6.62의 평면 모델로 변환해 해석했습니다. BWB의 블렌딩 곡면을 따라가도록 단면을 촘촘히 뽑아 XFLR5의 다단면 날개로 만들었습니다. T7은 VSP의 DegenGeom 계산이 중단되어 PLOT3D 곡면 격자로 경로를 바꿨습니다.</p>
+  </div>
+  <div class="pipe">
+    <div><b>STEP 1</b>OpenVSP T7 → PLOT3D 내보내기<code>p3d_T7.vspscript</code></div>
+    <div><b>STEP 2</b>단면 LE/TE로 chord, xOffset, dihedral, twist 계산. 직선 보간 오차 ≤ 2 mm인 단면은 제거 (Douglas-Peucker)<code>p3d2xflr5.py</code></div>
+    <div><b>STEP 3</b>서로 다른 익형 사이는 10% 단위 보간 익형 생성 (MH 60 ↔ NACA 0010/0012)</div>
+    <div><b>STEP 4</b>접합부 수정: 캠버면이 서로 관통하지 않도록 3 mm 간격 확보<code>junction_fix.py</code></div>
+    <div><b>STEP 5</b>XFoil 배치 해석 (Re 3e4–2e6) 후 Plane 해석 T1 · T2, VLM1 / VLM2</div>
+  </div>
+  <div class="cols">
+    <div class="callout navy">
+      <h4 style="margin:0">접합부 수정 내용</h4>
+      <p class="note">VLM은 평균 캠버면으로 계산하므로 면끼리 교차하면 결과가 깨집니다. rear wing 끝단 캠버선이 주익 캠버면 아래로 4.3 mm 파고든 것을 7.3 mm 올렸고(마지막 패널 dihedral −35.52° → −34.59°), fin 뿌리를 z = 24.7 mm로 올려 주익 캠버면 위 3 mm 이상에 두었습니다. fin 끝은 rear wing 뿌리 캠버선 최저점(280 mm)보다 3 mm 아래인 277 mm에서 잘랐습니다.</p>
+    </div>
+    <div class="callout navy">
+      <h4 style="margin:0">해석 조건</h4>
+      <p class="note">질량 6.8 kg, X<sub>cg</sub> = 0.80 m. T1(고정 속도) 18 · 19 · 20 m/s, VLM2(horseshoe 대신 ring vortex), α −5°~6°. T2(고정 양력) VLM1로 각 α에서 6.8 kg을 지지하는 속도를 계산했습니다. XFLR5 기준 면적은 0.880 m²입니다. 동체/EDF 덕트는 해석에 포함되지 않아 VSPAERO보다 항력이 작게 나옵니다.</p>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span class="k">C<sub>L,α</sub></span><span class="v">0.077<small>/deg</small></span><span class="s">VLM2, 18 m/s</span></div>
+    <div class="kpi"><span class="k">Trim α</span><span class="v">2.3<small>°</small></span><span class="s">C<sub>L</sub> = 0.262</span></div>
+    <div class="kpi"><span class="k">트림 속도 (6.8 kg)</span><span class="v">21.9<small>m/s</small></span><span class="s">T2 고정양력, α 2.1°</span></div>
+    <div class="kpi"><span class="k">(L/D)<sub>max</sub></span><span class="v">23.6</span><span class="s">α = 5.3°, 18 m/s</span></div>
+    <div class="kpi"><span class="k">dC<sub>m</sub>/dC<sub>L</sub></span><span class="v">−0.172</span><span class="s">정적 여유 ≈ 17% MAC</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="chart" id="ch-x-cl"></div>
+    <div class="chart" id="ch-x-cm"></div>
+  </div>
+  <div class="cols">
+    <div class="chart" id="ch-x-ld"></div>
+    <div class="chart" id="ch-x-v"></div>
+  </div>
+  <div class="callout">
+    <p><b>해석.</b> XFLR5에서도 C<sub>m</sub>–α 기울기는 음수이고 트림 받음각은 2.3°로 VSPAERO T6와 거의 같습니다. 속도 18–20 m/s 사이에서 계수는 레이놀즈수에 따른 점성 항력만 조금 달라지고, 속도가 빠를수록 L/D가 약간 높습니다. 고정 양력 해석(T2)을 보면 6.8 kg 기체는 트림 받음각에서 약 21.9 m/s로 날고, 보고서의 순항 16.44 m/s를 내려면 α ≈ 4.2°가 필요하며 이때는 엘리베이터 업 트림이 필요합니다.</p>
+  </div>
+</section>
+
+<!-- C -->
+<section id="compare">
+  <div class="sec-head extra"><div class="eyebrow"><b>C</b> · 해석 결과 비교</div><h2>보고서 · VSPAERO · XFLR5</h2></div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>항목</th><th class="num">대회 보고서</th><th class="num">VSPAERO T6</th><th class="num">XFLR5 T7 (VLM2)</th></tr></thead>
+      <tbody>
+        <tr><td>기준 면적 S<sub>ref</sub></td><td class="num">1.25 m² (계산식)</td><td class="num">0.951 m²</td><td class="num">0.880 m²</td></tr>
+        <tr><td>C<sub>L,α</sub> [/deg]</td><td class="num">0.0570</td><td class="num">0.0591</td><td class="num">0.0765</td></tr>
+        <tr><td>C<sub>L,0</sub></td><td class="num">0.080</td><td class="num">0.099</td><td class="num">0.085</td></tr>
+        <tr class="hl"><td>트림 받음각</td><td class="num">4.5° (가정)</td><td class="num">2.3°</td><td class="num">2.3°</td></tr>
+        <tr><td>X<sub>cg</sub></td><td class="num">0.74 m</td><td class="num">0.78 m</td><td class="num">0.80 m</td></tr>
+        <tr><td>정적 여유</td><td class="num">11 %</td><td class="num">≈ 20 % MAC</td><td class="num">≈ 17 % MAC</td></tr>
+        <tr><td>(L/D)<sub>max</sub></td><td class="num">—</td><td class="num">15.9 @ 6°</td><td class="num">23.6 @ 5.3°</td></tr>
+        <tr><td>순항 C<sub>D</sub></td><td class="num">0.023 @ 4.5°</td><td class="num">0.024 @ 4.5° (보간)</td><td class="num">0.022 @ 4.5°</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>두 도구의 트림 받음각과 종안정성 판단은 일치합니다. 양력 기울기는 XFLR5가 더 큰데, 기준 면적이 다르고(XFLR5는 날개 면만 투영) 동체 블렌딩 부의 두께 효과를 VLM 캠버면으로 단순화했기 때문입니다. XFLR5의 L/D가 높은 것은 동체·EDF 덕트·랜딩기어 항력이 빠져 있기 때문이며, 실제 기체에 가까운 값은 VSPAERO의 15.9 쪽입니다. 보고서 단계의 정적 여유 11%는 두 해석보다 보수적인 값입니다.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="structure">
+  <div class="sec-head"><div class="eyebrow"><b>05</b> · 구조 설계 및 해석</div><h2>카본 파이프가 관통하는 분리형 구조</h2></div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r22_1.jpg" alt="주익 구조 도면, 카본 파이프 배치" loading="lazy" width="1024" height="551"><figcaption><b>Fig. 10</b>주익 도면. 파란색이 카본 파이프.</figcaption></figure>
+    <div class="prose">
+      <p>한쪽 주익 길이가 약 1200 mm여서 이동과 조립을 위해 두 파트로 나누었고, 각 파트는 카본 파이프 3개로 동체와 결합합니다. AR이 커서 굽힘 모멘트가 크므로 동체 연결 파이프는 Ø10, Ø8, Ø7 mm를 사용해 하중 분산과 비틀림 저항을 함께 확보했습니다.</p>
+      <p>조인드 윙이 결합되는 접합부는 카본 파이프가 관통하도록 설계해 양쪽 날개가 일체 구조처럼 작용합니다. 스팬이 길어 에일러론 모멘트가 지나치게 커지는 문제가 있어, 처음의 플랩 일체형 에일러론에서 에일러론 면적을 줄이고 나머지 구간을 플랩으로 바꿨습니다.</p>
+    </div>
+  </div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r23_1.jpg" alt="수직미익 구조 도면" loading="lazy" width="887" height="631"><figcaption><b>Fig. 11</b>수직미익. 무게중심이 기수에서 약 740 mm로 뒤에 있어 미익 모멘트 암이 짧으므로 면적을 키웠다. 첫째·둘째 리브를 동체 벌크와 교차 삽입해 비틀림을 분산하고, 상·하 러더는 하나의 서보와 구동축으로 함께 움직인다.</figcaption></figure>
+    <figure class="drawing"><img src="img/r24_1.jpg" alt="수평미익 구조 도면" loading="lazy" width="883" height="630"><figcaption><b>Fig. 12</b>수평미익. 조인드 윙과 분리 제작 후 3D 프린팅 결합부로 연결. 너트·볼트를 결합부 내부에 매립해 돌출 체결 요소가 없다.</figcaption></figure>
+  </div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r25_1.jpg" alt="조인드 윙 구조 도면" loading="lazy" width="883" height="591"><figcaption><b>Fig. 13</b>Joined Wing. 대칭 에어포일, 컨벤셔널 리브 구조. Ø8, Ø6 mm 카본 파이프 2개로 주익과 수평미익에 연결.</figcaption></figure>
+    <figure class="drawing"><img src="img/r26_1.jpg" alt="동체 구조 도면" loading="lazy" width="1182" height="596"><figcaption><b>Fig. 14</b>동체. 벌크와 리브의 수직 교차 구조. 중앙에 Ø10 mm 카본 파이프 2개로 덕트 마운트를 고정하고, 랜딩기어·수직미익 결합부는 합판 벌크로 보강.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="performance">
+  <div class="sec-head"><div class="eyebrow"><b>06</b> · 비행 성능 해석</div><h2>실속 9.86 m/s, 순항 16.44 m/s</h2></div>
+  <div class="cols">
+    <div class="prose">
+      <h3>실속 속도</h3>
+      <div class="eq">V<sub>stall</sub> = √( 2/(ρ C<sub>L,max</sub>) · W/S )<span class="t">(4)</span></div>
+      <div class="eq">= √( 2/(1.225 × 0.841959) · 6.4 × 9.81 / 1.250 ) = 9.86 m/s</div>
+      <p class="note">최대 양력계수 C<sub>L,max</sub> = 0.841959.</p>
+    </div>
+    <div class="prose">
+      <h3>순항 속도</h3>
+      <div class="eq">V<sub>cruise</sub> = √( 2/(ρ C<sub>L</sub>) · W/S )<span class="t">(5)</span></div>
+      <div class="eq">= √( 2/(1.225 × 0.302931) · 6.4 × 9.81 / 1.250 ) = 16.44 m/s</div>
+      <p class="note">Trim 받음각 4.5°의 양력계수(90% 효율) 기준.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="stability">
+  <div class="sec-head"><div class="eyebrow"><b>07</b> · 안정성 해석</div><h2>세로 안정성과 방향 안정성</h2></div>
+  <div class="cols">
+    <div class="prose">
+      <p>세로 안정성은 피칭에 대한 복원력으로, 무게중심이 공력중심보다 앞에 있어야 확보됩니다. 이 거리가 정적 여유(static margin)입니다. C<sub>M</sub>–α 그래프에서 C<sub>M,0</sub> &gt; 0이고 dC<sub>M</sub>/dα &lt; 0이면 세로 안정성을 가집니다.</p>
+      <p>MH-60 특성상 미익 없이도 세로 안정성을 확보할 수 있지만, 이 기체는 수평미익까지 있어 세로 안정성이 매우 높습니다. 그래서 무게중심 변화에 덜 민감하고 넓은 무게중심 범위를 쓸 수 있습니다.</p>
+      <p>가로 안정성은 종축을 중심으로 기울었을 때 상반각과 날개 위치에 따른 양력 차이, 동체 효과로 스스로 자세를 복원하려는 성질입니다. 낮아진 날개에 더 큰 양력이 생겨 복원 모멘트를 만듭니다.</p>
+    </div>
+    <figure class="drawing"><img src="img/r28_1.jpg" alt="보고서 CM-alpha 그래프" loading="lazy" width="909" height="400"><figcaption><b>Fig. 17</b>C<sub>M</sub>–α. C<sub>M</sub>(α) = −0.01041 α + 0.04664</figcaption></figure>
+  </div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r28_2.jpg" alt="CG 740 mm일 때 CM-alpha" loading="lazy" width="552" height="473"><figcaption><b>Fig. 15</b>CG 740 mm일 때 C<sub>M</sub>–α</figcaption></figure>
+    <figure class="drawing"><img src="img/r28_3.jpg" alt="CG 800 mm일 때 CM-alpha" loading="lazy" width="552" height="473"><figcaption><b>Fig. 16</b>CG 800 mm일 때 C<sub>M</sub>–α</figcaption></figure>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="drawings">
+  <div class="sec-head"><div class="eyebrow"><b>08</b> · 도면 및 주요 제원</div><h2>삼면도와 실제 기체</h2></div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r30_1.jpg" alt="삼면도" loading="lazy" width="1129" height="842"><figcaption><b>Fig. 18</b>삼면도</figcaption></figure>
+    <div class="tbl">
+      <table>
+        <caption><b>Table 9 · 10</b>주요 제원</caption>
+        <tbody>
+          <tr><td>Wing Span</td><td class="num">2980 mm</td></tr>
+          <tr><td>Wing Area</td><td class="num">654,500 mm²</td></tr>
+          <tr><td>AR</td><td class="num">11.98</td></tr>
+          <tr><td>Dihedral / Sweep</td><td class="num">2.5° / 24.57°</td></tr>
+          <tr><td>Length</td><td class="num">1872.5 mm</td></tr>
+          <tr><td>Height</td><td class="num">400 mm</td></tr>
+          <tr><td>Thrust to Weight</td><td class="num">1.1</td></tr>
+          <tr><td>Static Margin</td><td class="num">11 %</td></tr>
+          <tr><td>V<sub>HT</sub> / V<sub>VT</sub></td><td class="num">0.63 / 0.042</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <h3>도면과 실제 기체 비교 (본선 심사 자료)</h3>
+  <div class="cols">
+    <figure class="drawing"><img src="img/f6_2.jpg" alt="평면 도면" loading="lazy" width="720" height="432"><figcaption><b>Top</b>평면 도면</figcaption></figure>
+    <figure><img src="img/f6_3.jpg" alt="위에서 내려다본 실제 기체" loading="lazy" width="1600" height="1095"><figcaption><b>Top</b>실제 기체</figcaption></figure>
+  </div>
+  <div class="gallery">
+    <figure><img src="img/f4_2.jpg" alt="왼쪽 날개 쪽에서 본 기체" loading="lazy"><figcaption>왼쪽 날개 쪽</figcaption></figure>
+    <figure><img src="img/f4_4.jpg" alt="오른쪽 측면에서 본 기체" loading="lazy"><figcaption>오른쪽 측면</figcaption></figure>
+    <figure><img src="img/f5_4.jpg" alt="정면에서 본 기체" loading="lazy"><figcaption>정면</figcaption></figure>
+    <figure><img src="img/f6_1.jpg" alt="후방에서 본 기체" loading="lazy"><figcaption>후방</figcaption></figure>
+  </div>
+</section>
+
+<!-- 9 -->
+<section id="weight">
+  <div class="sec-head"><div class="eyebrow"><b>09</b> · 중량 예측</div><h2>내부 배열과 중량 6545 g</h2></div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r32_1.jpg" alt="주익 내부 배열" loading="lazy" width="1182" height="544"><figcaption><b>Fig. 19</b>주익 내부 배열. 1/4 시위에 카본 파이프, 조종면 자리에 발사 스파, 리브 사이 발사로 MH-60의 리플렉스 뒷전을 구현. 서보는 카본 파이프에 고정한 판에 장착.</figcaption></figure>
+    <figure class="drawing"><img src="img/r34_1.jpg" alt="동체 내부 배열" loading="lazy" width="1182" height="599"><figcaption><b>Fig. 22</b>동체 내부 배열. 3D 설계 후 단면으로 벌크 생성. 1·5·6번 벌크는 노즈 마운트와 랜딩 고정용 합판+발사, 4·7·11번은 주익 파이프와 수직미익 고정용 합판.</figcaption></figure>
+  </div>
+  <div class="cols">
+    <figure class="drawing"><img src="img/r32_2.jpg" alt="수직미익 내부 배열" loading="lazy" width="839" height="421"><figcaption><b>Fig. 20</b>수직미익 내부 배열. 루트 코드를 연장해 합판 3t·2t로 동체와 결합. 하부 카본 파이프 3개, 상부 2개.</figcaption></figure>
+    <figure class="drawing"><img src="img/r33_1.jpg" alt="수평미익 내부 배열" loading="lazy" width="818" height="737"><figcaption><b>Fig. 21</b>수평미익 내부 배열. 카본 파이프 양 끝을 합판으로 고정, 엘리베이터 서보는 카본 파이프에 장착.</figcaption></figure>
+  </div>
+  <div class="tbl">
+    <table>
+      <caption><b>Table 11</b>기본 탑재물 및 예상 구조물 중량</caption>
+      <thead><tr><th>기본 탑재물</th><th class="num">단위 중량</th><th class="num">수량</th><th class="num">소계</th><th>구조물</th><th class="num">중량</th></tr></thead>
+      <tbody>
+        <tr><td>모터</td><td class="num">300 g</td><td class="num">2</td><td class="num">600 g</td><td>주익</td><td class="num">1014 g</td></tr>
+        <tr><td>배터리</td><td class="num">751 g</td><td class="num">2</td><td class="num">1502 g</td><td>수직미익</td><td class="num">956 g</td></tr>
+        <tr><td>수신기</td><td class="num">11 g</td><td class="num">2</td><td class="num">22 g</td><td>수평미익</td><td class="num">640 g</td></tr>
+        <tr><td>변속기 1 / 2</td><td class="num">92 / 82 g</td><td class="num">1 / 1</td><td class="num">174 g</td><td>동체</td><td class="num">1304 g</td></tr>
+        <tr><td>서보 1</td><td class="num">24 g</td><td class="num">4</td><td class="num">96 g</td><td></td><td></td></tr>
+        <tr><td>서보 2</td><td class="num">69.5 g</td><td class="num">2</td><td class="num">139 g</td><td></td><td></td></tr>
+        <tr><td>서보 3 / 4</td><td class="num">30 / 68 g</td><td class="num">1 / 1</td><td class="num">98 g</td><td></td><td></td></tr>
+        <tr class="hl"><td><b>합계</b></td><td></td><td></td><td class="num"><b>2631 g</b></td><td><b>합계</b></td><td class="num"><b>3914 g</b></td></tr>
+        <tr class="hl"><td colspan="5"><b>총 합계</b></td><td class="num"><b>6545 g</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="build">
+  <div class="sec-head"><div class="eyebrow"><b>10</b> · 제작</div><h2>지그 위에서 리브부터 쌓는 발사 구조</h2></div>
+  <h3>제작 일정</h3>
+  <div class="tbl"><div class="gantt" id="gantt" aria-label="제작 일정 간트 차트"></div></div>
+
+  <h3>주익</h3>
+  <div class="prose">
+    <p>Span 2.4 m의 주익은 동체·조인드 윙과의 탈부착과 조종면 정비를 위해 좌우 각 2파트, 총 4파트로 나눠 만들었고, 조종면은 플랩 2개와 에일러론 2개입니다.</p>
+    <p><b>기초 Jig·Rib 작업.</b> Jig와 Rib를 레이저 커팅합니다. 파트 연결부 근처 Rib는 합판, 나머지 Rib와 Jig는 발사입니다. 접착제가 붙지 않도록 Jig 상단을 셀로판테이프로 마감하고, 도면을 붙인 폼보드 위에 침핀으로 Jig를 수직 고정한 뒤 Rib를 올립니다.</p>
+    <p><b>Part 1 (Tip 쪽).</b> Rib에 Ø6·Ø8 카본 파이프를 꽂아 평행과 뒤틀림을 잡고, 상반각과 후퇴각에 주의하며 Spar, 스킨 좌굴을 막는 Stringer, 앞전 가이드를 붙입니다. 파이프를 에폭시로 고정하고 플랩·에일러론 서보 마운트를 만들어 붙입니다. 10T 발사로 뒷전을 채워 MH-60 뒷전 형상으로 다듬고, 1T 발사 스킨을 덮습니다. 앞전은 10T 발사를 붙여 앞전 도면에 맞춰 깎고, 서보 자리 스킨을 도려내 서보를 볼트로 고정한 뒤 덮개를 덮고 필름으로 커버링합니다.</p>
+    <p><b>Part 2 (Root 쪽).</b> 외경 10ø·내경 7ø 파이프 안에 에폭시를 둘러 한쪽 내경 6ø, 반대쪽 7ø가 되도록 만들어 Part 1의 Ø6·Ø8 파이프가 꽂히게 했습니다. 동체 방향으로 Ø10·Ø7·Ø8 파이프가 돌출되고, 뒷전에 가장 가까운 Ø8 파이프는 Part 1 쪽으로도 돌출됩니다. 동체 연결부 앞전은 8T 발사를 추가했습니다.</p>
+    <p><b>에일러론·플랩.</b> 발사 Rib에 Spar와 상부 스킨을 붙이고, 컨트롤 혼용 하드포인트를 넣은 뒤 하부 스킨을 덮습니다. 힌지 라인 쪽 10T 발사를 에일러론은 상하로, 플랩은 아래로만 움직이도록 삼각기둥으로 다듬습니다. 힌지는 에폭시로 고정하고 서보암–링키지 로드–클레비스–컨트롤 혼으로 연결합니다.</p>
+  </div>
+  <div class="gallery tall">
+    <figure><img src="img/r37_1.jpg" alt="주익 part1 지그" loading="lazy"><figcaption><b>Fig. 23</b>Part 1 jig</figcaption></figure>
+    <figure><img src="img/r37_2.jpg" alt="주익 part1 스킨" loading="lazy"><figcaption><b>Fig. 24</b>Part 1 skin</figcaption></figure>
+    <figure><img src="img/r38_3.jpg" alt="완성된 주익 part1" loading="lazy"><figcaption><b>Fig. 27</b>Part 1 완성</figcaption></figure>
+    <figure><img src="img/r39_2.jpg" alt="주익 part2 지그" loading="lazy"><figcaption><b>Fig. 29</b>Part 2 jig</figcaption></figure>
+    <figure><img src="img/r40_2.jpg" alt="주익 part1과 2 결합" loading="lazy"><figcaption><b>Fig. 33</b>Part 1 + 2</figcaption></figure>
+  </div>
+
+  <h3>수직미익 · 수평미익 · Joined Wing</h3>
+  <div class="prose">
+    <p><b>수직미익</b>은 제작 편의를 위해 상부와 하부로 나눴습니다. 하부는 동체와 체결되는 3T 합판 구조물, 양 끝 2T 합판 Rib, 2T 발사 Rib로 만들고 Ø6 파이프 1개와 Ø8 파이프 2개를 넣었습니다. 러더 서보는 하부에 두고, Ø6 카본 파이프 구동축이 상·하부 러더를 함께 돌리도록 내경 6ø·외경 8ø 파이프로 축을 잡았습니다. 수평미익을 위아래에서 눌러 고정하는 18T 발사 파츠를 레이저 커팅해 NACA 0012 형상으로 다듬었습니다. 수직미익 후퇴각 때문에 힌지 라인이 바닥과 수직이 아니어서, 러더 끝단 간섭을 없애려 러더 하부를 대각선으로 다듬었습니다.</p>
+    <p><b>수평미익</b>은 수직미익과 체결되는 가운데 Rib 2개를 3T 합판으로 하고 그 사이를 파이프 공간만 남겨 5T 발사로 채웠습니다. Ø6·Ø8 파이프와 엘리베이터 서보 마운트를 에폭시로 고정하고, 좌우 끝 뒷전은 18T 발사로 만들었습니다.</p>
+    <p><b>Joined Wing</b>은 양 끝 2T 합판 Rib와 2T 발사 Rib, Ø6·Ø8 파이프로 만들고, 3D 프린터로 출력한 연결부 파츠를 에폭시로 붙여 수평미익·주익과 체결합니다.</p>
+  </div>
+  <div class="gallery">
+    <figure><img src="img/r40_4.jpg" alt="수직미익 지그와 카본파이프" loading="lazy"><figcaption><b>Fig. 35</b>수직미익 jig</figcaption></figure>
+    <figure><img src="img/r41_1.jpg" alt="수직미익 스킨" loading="lazy"><figcaption><b>Fig. 36</b>수직미익 skin</figcaption></figure>
+    <figure><img src="img/r42_2.jpg" alt="수평미익 서보박스" loading="lazy"><figcaption><b>Fig. 38</b>수평미익 서보박스</figcaption></figure>
+    <figure><img src="img/r43_3.jpg" alt="조인드 윙 카본파이프 에폭시" loading="lazy"><figcaption><b>Fig. 41</b>Joined wing 파이프</figcaption></figure>
+  </div>
+  <div class="gallery">
+    <figure><img src="img/r44_2.jpg" alt="조인드 윙 3D 파츠 오른쪽 아래" loading="lazy"><figcaption><b>Fig. 43</b>3D parts R-lower</figcaption></figure>
+    <figure><img src="img/r44_3.jpg" alt="조인드 윙 3D 파츠 오른쪽 위" loading="lazy"><figcaption><b>Fig. 44</b>3D parts R-upper</figcaption></figure>
+    <figure><img src="img/r44_4.jpg" alt="조인드 윙 3D 파츠 왼쪽 아래" loading="lazy"><figcaption><b>Fig. 45</b>3D parts L-lower</figcaption></figure>
+    <figure><img src="img/r44_5.jpg" alt="조인드 윙 3D 파츠 왼쪽 위" loading="lazy"><figcaption><b>Fig. 46</b>3D parts L-upper</figcaption></figure>
+  </div>
+
+  <h3>동체 · 랜딩 · 기자재 배치</h3>
+  <div class="prose">
+    <p><b>동체</b>는 11개의 벌크(합판+발사 적층 1개, 2T 합판 3개, 2T 발사 5개, 합판+3T 발사 2개)를 Jig 위에 세우고, 1–5번 벌크 사이에 기자재 판을 넣었습니다. MH-60 단면의 동체를 만들기 위해 리브 2개를 벌크에 수직으로 꽂았습니다. 덕트 마운트는 2T 합판–10T 발사–3T 합판–10T 발사–2T 합판을 적층했고, Ø10 파이프 2개가 벌크 하단과 덕트 마운트를 관통합니다. EDF는 에폭시를 바른 볼트로 고정했습니다.</p>
+    <p><b>랜딩기어</b>는 Ø5 강선을 벤치 바이스에 물려 망치로 구부려 도면과 대조하며 만들었고, 노즈 기어는 서보로 조향합니다. <b>기자재</b>는 제작 오차로 어긋난 CG를 배터리 위치로 맞추고, 배터리는 벨크로로 1차, 케이블타이로 2차 고정했습니다. ESC는 EDF 가까이에 두었습니다.</p>
+  </div>
+  <div class="gallery tall">
+    <figure><img src="img/r45_1.jpg" alt="동체 지그" loading="lazy"><figcaption><b>Fig. 47</b>동체 jig</figcaption></figure>
+    <figure><img src="img/r45_3.jpg" alt="동체 리브와 벌크" loading="lazy"><figcaption><b>Fig. 49</b>리브 · 벌크</figcaption></figure>
+    <figure><img src="img/r45_4.jpg" alt="동체에 장착한 EDF" loading="lazy"><figcaption><b>Fig. 50</b>동체 EDF</figcaption></figure>
+    <figure><img src="img/r46_2.jpg" alt="동체 랜딩기어" loading="lazy"><figcaption><b>Fig. 52</b>Landing</figcaption></figure>
+    <figure><img src="img/r47_3.jpg" alt="동체 상부 커버링" loading="lazy"><figcaption><b>Fig. 53</b>상부 커버링</figcaption></figure>
+  </div>
+  <figure><img src="img/r47_2.jpg" alt="택싱 중인 기체" loading="lazy" width="768" height="478" style="max-width:768px"><figcaption><b>Fig. 52</b>지상 택싱 시험</figcaption></figure>
+</section>
+
+<!-- 11 -->
+<section id="flight">
+  <div class="sec-head"><div class="eyebrow"><b>11</b> · 시험 비행</div><h2>문제점과 해결 방안</h2></div>
+  <figure>
+    <img src="img/hero_flight.jpg" alt="파란 하늘을 나는 Mother Goose. 주익과 수직미익, 조인드 윙, 랜딩기어가 보인다." loading="lazy" width="1080" height="720">
+    <figcaption><b>Flight</b>비행 중인 Mother Goose. 아래에서 올려다본 모습으로 조인드 윙이 주익과 수직미익을 잇는 구조가 보인다.</figcaption>
+  </figure>
+  <div class="issues">
+    <div class="issue">
+      <div><span class="lbl">문제 · 러더 구동축</span><p>수평미익으로 나뉜 상·하부 러더를 같이 움직이려고 카본 구동축과 토크암을 에폭시로 연결했는데, 비행 당일 고온으로 에폭시가 녹아 기동이 제한되었습니다. 상부 러더는 유리섬유 테이프로 고정하고 비행했습니다.</p></div>
+      <div><span class="lbl fix">해결</span><p>시험 비행에서 요 기동은 안정적이었으므로 러더 면적을 줄이고 수직미익 고정면 면적을 늘리는 방향으로 수정합니다.</p></div>
+    </div>
+    <div class="issue">
+      <div><span class="lbl">문제 · 플랩 피치다운</span><p>플랩이 무게중심보다 뒤에 있어 플랩을 내리면 기수가 내려가는 현상이 생겼습니다.</p></div>
+      <div><span class="lbl fix">해결</span><p>플랩 위치를 동체에 가까운 쪽으로 옮기도록 설계를 수정합니다.</p></div>
+    </div>
+    <div class="issue">
+      <div><span class="lbl">문제 · 착륙 중 추력 상실</span><p>착륙 중 요축 문제로 기체가 360° 선회 후 착지했습니다. 분석 결과 EDF와 ESC 연결 단자가 빠져 있었고, 착륙 중 배터리가 관성으로 기수 쪽으로 밀리며 배터리–ESC 연결이 분리된 것으로 보입니다.</p></div>
+      <div><span class="lbl fix">해결</span><p>벨크로를 추가해 배터리 고정을 보강합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="videos"><h2>비행 영상</h2><ul class="video-list"><li><button type="button" data-video="1LJJETUUHeY" data-short="false">MotherGoose 본선 이륙 재생</button><a href="https://www.youtube.com/watch?v=1LJJETUUHeY">YouTube에서 보기</a></li><li><button type="button" data-video="eXj3QoclZss" data-short="false">고정익 창작기 비행 재생</button><a href="https://www.youtube.com/watch?v=eXj3QoclZss">YouTube에서 보기</a></li><li><button type="button" data-video="yD7ELpwwUcQ" data-short="true">경상대 대회 비행 Shorts 재생</button><a href="https://www.youtube.com/shorts/yD7ELpwwUcQ">YouTube에서 보기</a></li><li><button type="button" data-video="q0ahm-OTdSg" data-short="true">2025년 10월 6일 Shorts 재생</button><a href="https://www.youtube.com/shorts/q0ahm-OTdSg">YouTube에서 보기</a></li></ul><div id="video-screen"></div></section>
+<section id="source-files"><h2>도면과 해석 데이터</h2><p><a href="archive.html">도면·원본 자료실 (209개)</a> · <a href="aero-data.json" download>해석 원시 데이터 JSON</a> · <a href="report.md" download>보고서 Markdown</a></p></section><footer>
+  <div><b>팀 DuctDuct</b> · 충남대학교 항공우주공학과 飛틀S — 팀장 김민서, 팀원 서무경 · 전정민 · 이주아 · 노수연 · 권희원 · 박상혁 · 김태훈</div>
+  <div>자료: 2025 경상대 학술보고서(ductduct V5), 본선심사용 보충자료, OpenVSP 3.43.1 / VSPAERO 결과(BWB(25) v1–T7), XFLR5 v6.62 프로젝트(BWB(MH-60).xfl, MotherGoose_T7), XFoil 6.99 MH-60 polar. XFLR5 결과는 프로젝트 파일에 저장된 plane polar에서 값을 읽어 그렸습니다.</div>
+</footer>
+</main>
+</div>
+
+<script>
+const AERO = {"xflr5":{"v18":{"a":[-5.0,-4.9,-4.8,-4.7,-4.6,-4.5,-4.4,-4.3,-4.2,-4.1,-4.0,-3.9,-3.8,-3.7,-3.6,-3.5,-3.4,-3.3,-3.2,-3.1,-3.0,-2.9,-2.8,-2.7,-2.6,-2.5,-2.4,-2.3,-2.2,-2.1,-2.0,-1.9,-1.8,-1.7,-1.6,-1.5,-1.4,-1.3,-1.2,-1.1,-1.0,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7,5.8,5.9,6.0],"V":[18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0,18.0],"CL":[-0.29758,-0.28996,-0.28234,-0.27472,-0.2671,-0.25947,-0.25184,-0.24421,-0.23658,-0.22895,-0.22131,-0.21368,-0.20604,-0.1984,-0.19076,-0.18311,-0.17547,-0.16782,-0.16018,-0.15253,-0.14488,-0.13723,-0.12957,-0.12192,-0.11427,-0.10661,-0.09896,-0.0913,-0.08364,-0.07598,-0.06832,-0.06066,-0.053,-0.04534,-0.03767,-0.03001,-0.02235,-0.01468,-0.00702,0.00065,0.00831,0.01598,0.02365,0.03131,0.03898,0.04665,0.05431,0.06198,0.06964,0.07731,0.08498,0.09264,0.10031,0.10798,0.11564,0.12331,0.13097,0.13863,0.1463,0.15396,0.16162,0.16928,0.17695,0.18461,0.19227,0.19992,0.20758,0.21524,0.22289,0.23055,0.2382,0.24586,0.25351,0.26116,0.26881,0.27645,0.2841,0.29174,0.29939,0.30703,0.31467,0.32231,0.32995,0.33758,0.34521,0.35285,0.36048,0.3681,0.37573,0.38335,0.39098,0.3986,0.40622,0.41383,0.42144,0.42906,0.43667,0.44427,0.45188,0.45948,0.46708,0.47467,0.48227,0.48986,0.49745,0.50504,0.51262,0.5202,0.52778,0.53535,0.54293],"CD":[0.019843,0.019409,0.018983,0.018566,0.018177,0.017821,0.017485,0.017157,0.016841,0.016543,0.016266,0.016005,0.015763,0.015538,0.015319,0.015103,0.014891,0.014684,0.014482,0.014286,0.014099,0.01392,0.013748,0.013581,0.01342,0.013265,0.01312,0.013001,0.012893,0.012792,0.012701,0.012614,0.012536,0.012467,0.012405,0.012348,0.012295,0.012247,0.012204,0.012166,0.012132,0.012103,0.012078,0.012058,0.012043,0.012032,0.012026,0.012024,0.012026,0.012034,0.012048,0.012069,0.012097,0.012132,0.012171,0.012214,0.012259,0.01231,0.012365,0.012426,0.012494,0.012567,0.012647,0.012732,0.012822,0.012916,0.013014,0.013117,0.013225,0.01334,0.013461,0.013588,0.013719,0.013856,0.013998,0.014145,0.014297,0.014454,0.014617,0.014787,0.014967,0.015153,0.015345,0.015542,0.015745,0.015954,0.016171,0.016393,0.016619,0.016851,0.017089,0.017336,0.01759,0.017851,0.018116,0.018388,0.018668,0.018954,0.019247,0.019546,0.019849,0.020159,0.020474,0.020795,0.021122,0.021453,0.021791,0.022138,0.02249,0.022848,0.023212],"Cm":[0.09125,0.09008,0.0889,0.08773,0.08655,0.08537,0.08419,0.08301,0.08183,0.08064,0.07945,0.07826,0.07707,0.07588,0.07469,0.07349,0.07229,0.07109,0.06989,0.06868,0.06747,0.06626,0.06504,0.06383,0.06261,0.06138,0.06016,0.05893,0.0577,0.05647,0.05524,0.05401,0.05277,0.05153,0.05029,0.04904,0.04779,0.04654,0.04529,0.04404,0.04278,0.04152,0.04026,0.039,0.03773,0.03647,0.03519,0.03392,0.03265,0.03137,0.03009,0.02881,0.02753,0.02624,0.02496,0.02367,0.02238,0.02108,0.01979,0.01849,0.01719,0.01589,0.01459,0.01328,0.01198,0.01067,0.00936,0.00804,0.00673,0.00541,0.00409,0.00277,0.00145,0.00013,-0.0012,-0.00252,-0.00385,-0.00518,-0.00652,-0.00785,-0.00918,-0.01052,-0.01186,-0.0132,-0.01454,-0.01588,-0.01723,-0.01857,-0.01992,-0.02127,-0.02262,-0.02397,-0.02533,-0.02668,-0.02804,-0.02939,-0.03075,-0.03211,-0.03347,-0.03484,-0.0362,-0.03757,-0.03893,-0.0403,-0.04167,-0.04304,-0.04441,-0.04579,-0.04716,-0.04854,-0.04991]},"v19":{"a":[-5.0,-4.9,-4.8,-4.7,-4.6,-4.5,-4.4,-4.3,-4.2,-4.1,-4.0,-3.9,-3.8,-3.7,-3.6,-3.5,-3.4,-3.3,-3.2,-3.1,-3.0,-2.9,-2.8,-2.7,-2.6,-2.5,-2.4,-2.3,-2.2,-2.1,-2.0,-1.9,-1.8,-1.7,-1.6,-1.5,-1.4,-1.3,-1.2,-1.1,-1.0,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8],"V":[19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0,19.0],"CL":[-0.29758,-0.28996,-0.28234,-0.27472,-0.2671,-0.25947,-0.25184,-0.24421,-0.23658,-0.22895,-0.22131,-0.21368,-0.20604,-0.1984,-0.19076,-0.18311,-0.17547,-0.16782,-0.16018,-0.15253,-0.14488,-0.13723,-0.12957,-0.12192,-0.11427,-0.10661,-0.09896,-0.0913,-0.08364,-0.07598,-0.06832,-0.06066,-0.053,-0.04534,-0.03767,-0.03001,-0.02235,-0.01468,-0.00702,0.00065,0.00831,0.01598,0.02365,0.03131,0.03898,0.04665,0.05431,0.06198,0.06964,0.07731,0.08498,0.09264,0.10031,0.10798,0.11564,0.12331,0.13097,0.13863,0.1463,0.15396,0.16162,0.16928,0.17695,0.18461,0.19227,0.19992,0.20758,0.21524,0.22289,0.23055,0.2382,0.24586,0.25351,0.26116,0.26881,0.27645,0.2841,0.29174,0.29939,0.30703,0.31467,0.32231,0.32995,0.33758,0.34521,0.35285,0.36048,0.3681,0.37573,0.38335,0.39098,0.3986,0.40622,0.41383,0.42144,0.42906,0.43667,0.44427,0.45188],"CD":[0.019607,0.019177,0.018751,0.018334,0.01795,0.017592,0.017261,0.016941,0.01663,0.016331,0.016052,0.01579,0.015543,0.015316,0.015096,0.014881,0.01467,0.014463,0.01426,0.014063,0.013874,0.013694,0.01352,0.013351,0.013189,0.013032,0.012886,0.012764,0.01265,0.012545,0.012452,0.012364,0.012283,0.012213,0.01215,0.012092,0.012039,0.01199,0.011946,0.011907,0.011873,0.011844,0.011819,0.0118,0.011785,0.011775,0.01177,0.011769,0.011771,0.011778,0.011791,0.011811,0.011837,0.01187,0.011909,0.011952,0.011998,0.012049,0.012104,0.012165,0.012232,0.012305,0.012384,0.012468,0.012559,0.012653,0.012752,0.012855,0.012964,0.013079,0.013201,0.013328,0.013461,0.013598,0.013742,0.013891,0.014044,0.014202,0.014366,0.014537,0.014717,0.014905,0.015098,0.015296,0.0155,0.015711,0.015928,0.016151,0.016379,0.016612,0.016852,0.0171,0.017356,0.017617,0.017883,0.018155,0.018434,0.01872,0.019012],"Cm":[0.09121,0.09004,0.08887,0.0877,0.08652,0.08534,0.08416,0.08298,0.08179,0.08061,0.07942,0.07823,0.07704,0.07585,0.07466,0.07346,0.07226,0.07106,0.06985,0.06865,0.06744,0.06622,0.06501,0.06379,0.06257,0.06135,0.06013,0.0589,0.05767,0.05644,0.05521,0.05397,0.05273,0.05149,0.05025,0.04901,0.04776,0.04651,0.04526,0.044,0.04275,0.04149,0.04023,0.03897,0.0377,0.03643,0.03516,0.03389,0.03261,0.03134,0.03006,0.02878,0.0275,0.02621,0.02492,0.02363,0.02234,0.02105,0.01976,0.01846,0.01716,0.01586,0.01456,0.01325,0.01194,0.01064,0.00932,0.00801,0.0067,0.00538,0.00406,0.00274,0.00142,0.0001,-0.00123,-0.00255,-0.00388,-0.00521,-0.00654,-0.00788,-0.00921,-0.01055,-0.01189,-0.01323,-0.01457,-0.01591,-0.01725,-0.0186,-0.01995,-0.0213,-0.02265,-0.024,-0.02535,-0.02671,-0.02806,-0.02942,-0.03078,-0.03214,-0.0335]},"v20":{"a":[-5.0,-4.9,-4.8,-4.7,-4.6,-4.5,-4.4,-4.3,-4.2,-4.1,-4.0,-3.9,-3.8,-3.7,-3.6,-3.5,-3.4,-3.3,-3.2,-3.1,-3.0,-2.9,-2.8,-2.7,-2.6,-2.5,-2.4,-2.3,-2.2,-2.1,-2.0,-1.9,-1.8,-1.7,-1.6,-1.5,-1.4,-1.3,-1.2,-1.1,-1.0,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8],"V":[20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0],"CL":[-0.29758,-0.28996,-0.28234,-0.27472,-0.2671,-0.25947,-0.25184,-0.24421,-0.23658,-0.22895,-0.22131,-0.21368,-0.20604,-0.1984,-0.19076,-0.18311,-0.17547,-0.16782,-0.16018,-0.15253,-0.14488,-0.13723,-0.12957,-0.12192,-0.11427,-0.10661,-0.09896,-0.0913,-0.08364,-0.07598,-0.06832,-0.06066,-0.053,-0.04534,-0.03767,-0.03001,-0.02235,-0.01468,-0.00702,0.00065,0.00831,0.01598,0.02365,0.03131,0.03898,0.04665,0.05431,0.06198,0.06964,0.07731,0.08498,0.09264,0.10031,0.10798,0.11564,0.12331,0.13097,0.13863,0.1463,0.15396,0.16162,0.16928,0.17695,0.18461,0.19227,0.19992,0.20758,0.21524,0.22289,0.23055,0.2382,0.24586,0.25351,0.26116,0.26881,0.27645,0.2841,0.29174,0.29939,0.30703,0.31467,0.32231,0.32995,0.33758,0.34521,0.35285,0.36048,0.3681,0.37573,0.38335,0.39098,0.3986,0.40622,0.41383,0.42144,0.42906,0.43667,0.44427,0.45188],"CD":[0.019374,0.018951,0.018532,0.01812,0.017739,0.017383,0.01705,0.016735,0.016432,0.016134,0.015851,0.015586,0.015339,0.01511,0.01489,0.014675,0.014464,0.014257,0.014056,0.013858,0.013668,0.013486,0.013311,0.013142,0.012979,0.012822,0.012676,0.012549,0.012429,0.012321,0.012225,0.012135,0.012052,0.01198,0.011916,0.011858,0.011804,0.011755,0.011711,0.011672,0.011638,0.011609,0.011584,0.011566,0.011552,0.011543,0.011538,0.011538,0.011541,0.011548,0.01156,0.011578,0.011602,0.011635,0.011673,0.011715,0.011762,0.011813,0.011869,0.01193,0.011996,0.012068,0.012145,0.01223,0.012321,0.012416,0.012515,0.012619,0.012728,0.012844,0.012965,0.013093,0.013226,0.013364,0.013509,0.01366,0.013815,0.013975,0.01414,0.014313,0.014494,0.014683,0.014877,0.015076,0.015281,0.015493,0.015712,0.015936,0.016164,0.016398,0.01664,0.016888,0.017144,0.017406,0.017672,0.017944,0.018223,0.018508,0.018801],"Cm":[0.09118,0.09001,0.08884,0.08767,0.08649,0.08531,0.08413,0.08295,0.08177,0.08058,0.07939,0.0782,0.07701,0.07582,0.07463,0.07343,0.07223,0.07103,0.06982,0.06862,0.06741,0.06619,0.06498,0.06376,0.06254,0.06132,0.0601,0.05887,0.05764,0.05641,0.05518,0.05394,0.0527,0.05146,0.05022,0.04898,0.04773,0.04648,0.04523,0.04397,0.04272,0.04146,0.0402,0.03894,0.03767,0.0364,0.03513,0.03386,0.03259,0.03131,0.03003,0.02875,0.02747,0.02618,0.02489,0.02361,0.02232,0.02102,0.01973,0.01843,0.01713,0.01583,0.01453,0.01322,0.01192,0.01061,0.0093,0.00798,0.00667,0.00535,0.00404,0.00272,0.00139,7e-05,-0.00125,-0.00258,-0.00391,-0.00524,-0.00657,-0.0079,-0.00924,-0.01057,-0.01191,-0.01325,-0.01459,-0.01593,-0.01728,-0.01862,-0.01997,-0.02132,-0.02267,-0.02402,-0.02537,-0.02673,-0.02808,-0.02944,-0.0308,-0.03216,-0.03352]},"t2":{"a":[-1.0,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8],"V":[88.173,72.222,62.646,56.087,51.235,47.457,44.408,41.881,39.741,37.899,36.292,34.874,33.61,32.475,31.447,30.511,29.655,28.867,28.138,27.462,26.833,26.246,25.695,25.178,24.691,24.231,23.796,23.384,22.993,22.62,22.266,21.927,21.604,21.295,20.998,20.714,20.441,20.179,19.927,19.684,19.449,19.223,19.005,18.794,18.59,18.393,18.201,18.016,17.836,17.662,17.493,17.328,17.169,17.013,16.862,16.715,16.572,16.432,16.296],"CL":[0.01591,0.02372,0.03152,0.03932,0.04713,0.05493,0.06273,0.07053,0.07833,0.08612,0.09392,0.10171,0.10951,0.1173,0.12509,0.13288,0.14067,0.14845,0.15624,0.16402,0.1718,0.17959,0.18736,0.19514,0.20291,0.21069,0.21846,0.22623,0.23399,0.24176,0.24952,0.25728,0.26504,0.2728,0.28055,0.2883,0.29605,0.3038,0.31154,0.31928,0.32702,0.33476,0.34249,0.35022,0.35795,0.36568,0.3734,0.38112,0.38884,0.39655,0.40426,0.41197,0.41967,0.42737,0.43507,0.44276,0.45045,0.45814,0.46583],"CD":[0.008456,0.008497,0.008565,0.008657,0.008771,0.008896,0.009018,0.009139,0.009258,0.009375,0.009495,0.009615,0.009737,0.00986,0.009984,0.01011,0.010241,0.010374,0.010511,0.010651,0.010793,0.010939,0.011088,0.011242,0.011401,0.011565,0.011733,0.011906,0.012083,0.012263,0.012447,0.012636,0.01283,0.01303,0.013235,0.013446,0.01366,0.013878,0.014101,0.014329,0.014564,0.014804,0.01505,0.015301,0.015556,0.015817,0.016084,0.016355,0.016632,0.016914,0.017201,0.017496,0.017797,0.018105,0.01842,0.018741,0.019069,0.019402,0.019741],"Cm":[0.04129,0.04001,0.03872,0.03743,0.03614,0.03485,0.03355,0.03225,0.03095,0.02964,0.02833,0.02702,0.02571,0.02439,0.02307,0.02175,0.02043,0.0191,0.01777,0.01644,0.01511,0.01377,0.01243,0.01109,0.00975,0.00841,0.00706,0.00571,0.00436,0.00301,0.00165,0.0003,-0.00106,-0.00242,-0.00378,-0.00515,-0.00651,-0.00788,-0.00925,-0.01062,-0.01199,-0.01337,-0.01475,-0.01612,-0.0175,-0.01888,-0.02027,-0.02165,-0.02304,-0.02443,-0.02582,-0.02721,-0.0286,-0.02999,-0.03139,-0.03279,-0.03419,-0.03558,-0.03699]}},"vsp":{"T5":{"a":[-15.0,-12.0,-9.0,-6.0,-3.0,0.0,3.0,6.0,9.0,12.0,15.0],"CL":[-0.74939,-0.57838,-0.42136,-0.25043,-0.07973,0.09396,0.26346,0.4284,0.58122,0.72395,0.85706],"CDo":[0.01518,0.01384,0.01284,0.01217,0.01182,0.01186,0.01224,0.01295,0.01391,0.01511,0.01653],"CDi":[0.04534,0.02728,0.01533,0.00623,0.00127,0.00026,0.00327,0.01005,0.01995,0.03234,0.04695],"CD":[0.06052,0.04111,0.02818,0.0184,0.01309,0.01213,0.01552,0.023,0.03386,0.04745,0.06347],"LD":[-12.3832,-14.0677,-14.95361,-13.60931,-6.09041,7.74836,16.97842,18.62377,17.16334,15.257,13.50303],"CM":[1.68954,1.35851,1.05213,0.74035,0.42455,0.12808,-0.15766,-0.42452,-0.63207,-0.77204,-0.86389]},"T5(WL1)":{"a":[-15.0,-12.0,-9.0,-6.0,-3.0,0.0,3.0,6.0,9.0,12.0,15.0],"CL":[-0.7781,-0.59639,-0.43424,-0.258,-0.08269,0.09433,0.26763,0.43354,0.59155,0.7389,0.87451],"CDo":[0.01557,0.01415,0.0131,0.01239,0.01204,0.01209,0.01249,0.0132,0.01419,0.01542,0.01686],"CDi":[0.04606,0.02774,0.01524,0.0062,0.00128,0.00023,0.00301,0.00931,0.01878,0.03066,0.04422],"CD":[0.06163,0.04189,0.02834,0.01859,0.01333,0.01232,0.01549,0.02251,0.03298,0.04608,0.06107],"LD":[-12.62445,-14.2378,-15.32361,-13.8814,-6.20548,7.65825,17.27249,19.25882,17.93846,16.03457,14.31905],"CM":[1.78563,1.43583,1.10071,0.76768,0.43816,0.12405,-0.1796,-0.46375,-0.69388,-0.86414,-0.96763]},"T6":{"a":[-15.0,-12.0,-9.0,-6.0,-3.0,0.0,3.0,6.0,9.0,12.0,15.0],"CL":[-0.77876,-0.59706,-0.4354,-0.26227,-0.08224,0.0992,0.27643,0.44796,0.60842,0.75591,0.89405],"CDo":[0.01996,0.01861,0.01762,0.01694,0.0166,0.01664,0.01701,0.0177,0.01864,0.0198,0.02118],"CDi":[0.04824,0.02829,0.01606,0.00657,0.00134,0.00027,0.00344,0.01055,0.021,0.03386,0.04908],"CD":[0.0682,0.0469,0.03368,0.02351,0.01794,0.01691,0.02045,0.02824,0.03965,0.05366,0.07026],"LD":[-11.41861,-12.73024,-12.92709,-11.15618,-4.58457,5.86554,13.51493,15.85998,15.34605,14.08708,12.72528],"CM":[0.23724,0.19143,0.14975,0.10824,0.06664,0.02829,-0.00838,-0.04181,-0.06667,-0.08076,-0.0871]}},"mh60":{"200":{"a":[-4.0,-3.9,-3.8,-3.7,-3.6,-3.5,-3.4,-3.3,-3.2,-3.1,-3.0,-2.9,-2.8,-2.7,-2.6,-2.5,-2.4,-2.3,-2.2,-2.1,-2.0,-1.9,-1.8,-1.7,-1.6,-1.5,-1.4,-1.3,-1.2,-1.1,-1.0,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7,5.8,6.0,6.1,6.2,6.3,6.4,6.5,6.6,6.7,6.8,6.9,7.0,7.1,7.2,7.3,7.4,7.5,7.6,7.7,7.8,7.9,8.1,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9.0,9.1,9.2,9.3,9.4,9.5,9.6,9.7,9.8,9.9,10.0,10.1,10.2,10.3,10.4,10.5,10.6,10.7,10.8,10.9,11.0,11.1,11.2,11.3,11.4,11.5,11.6,11.7,11.8,11.9,12.0,12.1,12.2,12.3,12.4,12.5,12.6,12.7,12.8,12.9,13.0,13.1,13.2,13.4,13.5,13.6,13.7,13.8,13.9,14.0],"CL":[-0.2923,-0.2855,-0.278,-0.2701,-0.2607,-0.2512,-0.2423,-0.2336,-0.2238,-0.2143,-0.2053,-0.1968,-0.1873,-0.1779,-0.169,-0.1604,-0.151,-0.1417,-0.1329,-0.1245,-0.1156,-0.1063,-0.0972,-0.0879,-0.077,-0.0619,-0.0426,-0.0215,-0.0009,0.0204,0.0414,0.0612,0.0809,0.103,0.1222,0.1307,0.1397,0.1494,0.1586,0.1674,0.1775,0.1871,0.1963,0.2061,0.2161,0.2257,0.2353,0.2456,0.2554,0.2649,0.2755,0.2854,0.2951,0.3057,0.3156,0.3257,0.3361,0.3461,0.3565,0.3668,0.3873,0.3975,0.4079,0.4183,0.4285,0.439,0.4492,0.4598,0.4699,0.4806,0.4907,0.5014,0.5116,0.5222,0.5325,0.543,0.5534,0.5637,0.5742,0.5845,0.595,0.6053,0.6157,0.6261,0.6364,0.6468,0.657,0.6675,0.6777,0.688,0.6983,0.7084,0.7188,0.7289,0.7392,0.7493,0.7594,0.7696,0.7896,0.7996,0.8095,0.8195,0.8292,0.8392,0.8489,0.8587,0.8684,0.8778,0.8876,0.8969,0.9064,0.9158,0.9249,0.9343,0.9431,0.9526,0.9611,0.9705,0.9881,1.0054,1.0132,1.0222,1.03,1.0386,1.0465,1.0544,1.0623,1.0695,1.0774,1.0835,1.0915,1.0968,1.1041,1.1098,1.1151,1.1211,1.1232,1.1298,1.1341,1.1339,1.1387,1.1427,1.1447,1.1434,1.1416,1.145,1.1474,1.149,1.1505,1.1493,1.1464,1.1488,1.1508,1.152,1.1528,1.1531,1.1528,1.1498,1.1465,1.1476,1.1481,1.1476,1.1474,1.1463,1.1456,1.1446,1.1438,1.138,1.1389,1.1286,1.1267,1.1248,1.1223,1.1187,1.1158,1.1138],"CD":[0.01393,0.01305,0.01263,0.01241,0.01222,0.01208,0.01195,0.01184,0.01171,0.01158,0.01146,0.01134,0.01121,0.01107,0.01094,0.01082,0.0107,0.01057,0.01043,0.0103,0.01017,0.01003,0.0099,0.00978,0.00969,0.00962,0.00958,0.00957,0.00958,0.0096,0.0096,0.00961,0.00961,0.0096,0.00956,0.00955,0.00954,0.00953,0.00952,0.00952,0.00953,0.00952,0.00952,0.00953,0.00953,0.00953,0.00954,0.00954,0.00954,0.00955,0.00956,0.00957,0.00958,0.00959,0.00959,0.00961,0.00962,0.00963,0.00964,0.00965,0.00969,0.00971,0.00973,0.00975,0.00978,0.0098,0.00984,0.00986,0.00991,0.00994,0.00999,0.01002,0.01008,0.01012,0.01019,0.01024,0.01031,0.01038,0.01045,0.01053,0.01061,0.0107,0.01078,0.01088,0.01098,0.01107,0.0112,0.01129,0.01141,0.01152,0.01164,0.01177,0.01189,0.01203,0.01215,0.01229,0.01244,0.01257,0.01287,0.01304,0.01319,0.01335,0.01355,0.01369,0.01389,0.01407,0.01425,0.01447,0.01464,0.01488,0.01507,0.0153,0.01554,0.01575,0.01603,0.01624,0.01655,0.01675,0.01727,0.01782,0.01817,0.0184,0.01874,0.01901,0.01932,0.01965,0.01994,0.02032,0.02061,0.02109,0.02137,0.0219,0.02225,0.02271,0.02324,0.02365,0.02442,0.02479,0.02531,0.02624,0.02673,0.02721,0.02774,0.02851,0.02948,0.03001,0.03059,0.03126,0.03189,0.03288,0.0342,0.03488,0.03558,0.03644,0.03726,0.03816,0.03915,0.04052,0.04214,0.04295,0.04408,0.04519,0.04637,0.04738,0.04871,0.05007,0.0513,0.05308,0.05425,0.05809,0.05973,0.06126,0.06289,0.06484,0.06665,0.06828],"CM":[-0.0227,-0.0221,-0.0216,-0.0209,-0.0206,-0.0203,-0.0197,-0.0191,-0.0188,-0.0185,-0.0179,-0.0172,-0.0169,-0.0165,-0.0159,-0.0151,-0.0147,-0.0142,-0.0135,-0.0127,-0.012,-0.0114,-0.0106,-0.0098,-0.0093,-0.0097,-0.0109,-0.0125,-0.0141,-0.016,-0.0178,-0.0194,-0.021,-0.0233,-0.0249,-0.0244,-0.024,-0.0238,-0.0233,-0.0228,-0.0226,-0.0223,-0.0218,-0.0215,-0.0213,-0.0209,-0.0205,-0.0203,-0.02,-0.0195,-0.0194,-0.0191,-0.0187,-0.0186,-0.0182,-0.0179,-0.0177,-0.0174,-0.0172,-0.017,-0.0165,-0.0162,-0.016,-0.0158,-0.0155,-0.0153,-0.015,-0.0149,-0.0146,-0.0145,-0.0142,-0.0141,-0.0138,-0.0137,-0.0135,-0.0133,-0.0131,-0.0129,-0.0128,-0.0126,-0.0125,-0.0123,-0.0121,-0.012,-0.0118,-0.0117,-0.0115,-0.0114,-0.0112,-0.0111,-0.011,-0.0108,-0.0107,-0.0105,-0.0104,-0.0103,-0.0101,-0.01,-0.0097,-0.0096,-0.0094,-0.0093,-0.0091,-0.009,-0.0089,-0.0087,-0.0085,-0.0084,-0.0082,-0.008,-0.0079,-0.0077,-0.0075,-0.0073,-0.0071,-0.0069,-0.0067,-0.0065,-0.006,-0.0056,-0.0053,-0.0051,-0.0048,-0.0045,-0.0042,-0.0039,-0.0037,-0.0033,-0.003,-0.0026,-0.0023,-0.0018,-0.0014,-0.0009,-0.0004,0.0001,0.0008,0.0013,0.0019,0.0029,0.0035,0.0041,0.005,0.006,0.007,0.0077,0.0083,0.0089,0.0093,0.0099,0.0106,0.011,0.0112,0.0116,0.0118,0.0119,0.012,0.0123,0.0129,0.0127,0.013,0.0129,0.0129,0.0121,0.0123,0.0124,0.0121,0.0115,0.0115,0.0102,0.0105,0.0097,0.0087,0.0086,0.0083,0.0075]},"400":{"a":[-4.0,-3.9,-3.8,-3.7,-3.6,-3.5,-3.4,-3.3,-3.2,-3.1,-3.0,-2.9,-2.8,-2.7,-2.6,-2.5,-2.4,-2.3,-2.2,-2.1,-1.9,-1.8,-1.6,-1.5,-1.4,-1.3,-1.2,-1.1,-1.0,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7,5.8,5.9,6.0,6.1,6.2,6.3,6.4,6.5,6.6,6.7,6.8,6.9,7.0,7.1,7.2,7.3,7.4,7.5,7.6,7.7,7.8,7.9,8.0,8.1,8.2,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9.0,9.1,9.2,9.3,9.4,9.5,9.6,9.7,9.8,9.9,10.0,10.1,10.2,10.3,10.4,10.6,10.7,10.8,10.9,11.0,11.1,11.2,11.3,11.4,11.5,11.6,11.7,11.8,11.9,12.0,12.1,12.2,12.3,12.4,12.5,12.6,12.7,12.8,12.9,13.0,13.1,13.2,13.3,13.4,13.5,13.6,13.7,13.8,13.9,14.0],"CL":[-0.3375,-0.3269,-0.3168,-0.3071,-0.2972,-0.2875,-0.2777,-0.2678,-0.2578,-0.2472,-0.2367,-0.2261,-0.2156,-0.205,-0.194,-0.1833,-0.1729,-0.1627,-0.1523,-0.1417,-0.1209,-0.1107,-0.0899,-0.0799,-0.0699,-0.0601,-0.0501,-0.0403,-0.0308,-0.0212,-0.0109,0.0011,0.0177,0.0388,0.0609,0.0806,0.0989,0.1171,0.1338,0.1519,0.1699,0.1894,0.2004,0.2105,0.2209,0.2313,0.2416,0.252,0.2625,0.2729,0.2834,0.294,0.3044,0.315,0.3255,0.3362,0.3468,0.3573,0.368,0.3893,0.3999,0.4106,0.4212,0.4319,0.4425,0.4533,0.4639,0.4746,0.4852,0.496,0.5066,0.5173,0.5279,0.5385,0.5492,0.5598,0.5705,0.5811,0.5917,0.6023,0.6129,0.6235,0.6341,0.6447,0.6552,0.6657,0.6762,0.6868,0.6972,0.7077,0.7181,0.7287,0.739,0.7495,0.7598,0.7702,0.7805,0.7908,0.8012,0.8113,0.8216,0.8316,0.842,0.8519,0.8621,0.8721,0.8821,0.8921,0.902,0.9119,0.9216,0.9315,0.9411,0.9509,0.9605,0.9701,0.9796,0.9891,0.9986,1.0079,1.0174,1.0263,1.036,1.045,1.054,1.0632,1.0715,1.0809,1.0894,1.0979,1.1065,1.1141,1.1227,1.1296,1.1379,1.1447,1.1519,1.159,1.1636,1.1721,1.1792,1.1844,1.1971,1.2026,1.208,1.2107,1.2133,1.2188,1.2221,1.2234,1.2218,1.215,1.22,1.2216,1.2223,1.2224,1.2228,1.221,1.214,1.2131,1.2099,1.2119,1.2118,1.2119,1.2099,1.2078,1.2068,1.2063,1.204,1.202,1.1988,1.1976,1.1955,1.1912,1.1892,1.1868,1.1848],"CD":[0.01223,0.01203,0.01169,0.01124,0.01079,0.0104,0.0101,0.00986,0.00964,0.00945,0.0093,0.00918,0.00907,0.00896,0.00885,0.00874,0.00862,0.0085,0.00836,0.00823,0.00802,0.00792,0.00769,0.00757,0.00746,0.00735,0.00722,0.00709,0.00697,0.00686,0.00674,0.00665,0.0066,0.0066,0.0066,0.00661,0.00663,0.00665,0.00666,0.00667,0.0067,0.00668,0.00668,0.00669,0.0067,0.0067,0.00671,0.00672,0.00673,0.00675,0.00676,0.00677,0.0068,0.00681,0.00684,0.00686,0.00689,0.00692,0.00694,0.00701,0.00706,0.00709,0.00714,0.00718,0.00724,0.00728,0.00735,0.00739,0.00746,0.00752,0.00759,0.00765,0.00772,0.0078,0.00787,0.00796,0.00803,0.00812,0.00819,0.00829,0.00837,0.00846,0.00855,0.00864,0.00874,0.00883,0.00894,0.00903,0.00915,0.00924,0.00937,0.00946,0.00959,0.00969,0.00982,0.00993,0.01006,0.01018,0.01031,0.01046,0.01058,0.01075,0.01087,0.01104,0.01118,0.01135,0.01151,0.01167,0.01184,0.01201,0.0122,0.01237,0.01258,0.01275,0.01296,0.01314,0.01335,0.01355,0.01375,0.01397,0.01416,0.01443,0.01459,0.01483,0.01507,0.01527,0.01559,0.01577,0.01605,0.01632,0.01658,0.01696,0.0172,0.01763,0.0179,0.01832,0.01868,0.01906,0.01966,0.01986,0.02017,0.02067,0.02139,0.02183,0.02223,0.02286,0.02345,0.02378,0.0242,0.02471,0.02543,0.02659,0.02698,0.02762,0.02835,0.02917,0.02999,0.03103,0.03259,0.03366,0.03494,0.03577,0.03681,0.03787,0.03915,0.04047,0.04171,0.04294,0.04436,0.0458,0.04744,0.04881,0.05034,0.05219,0.05374,0.05534,0.05695],"CM":[-0.0093,-0.0091,-0.0087,-0.0083,-0.0081,-0.008,-0.0078,-0.0076,-0.0075,-0.0074,-0.0073,-0.0072,-0.007,-0.0069,-0.0068,-0.0067,-0.0065,-0.0063,-0.0061,-0.006,-0.0056,-0.0053,-0.0049,-0.0046,-0.0042,-0.0038,-0.0035,-0.003,-0.0025,-0.0019,-0.0016,-0.0014,-0.0023,-0.0042,-0.0064,-0.0081,-0.0095,-0.0109,-0.012,-0.0134,-0.0148,-0.0166,-0.0166,-0.0163,-0.0162,-0.016,-0.0158,-0.0156,-0.0155,-0.0153,-0.0151,-0.015,-0.0148,-0.0147,-0.0145,-0.0144,-0.0142,-0.0141,-0.014,-0.0137,-0.0136,-0.0135,-0.0133,-0.0132,-0.0131,-0.013,-0.0129,-0.0128,-0.0127,-0.0126,-0.0125,-0.0124,-0.0123,-0.0122,-0.0122,-0.0121,-0.012,-0.0119,-0.0118,-0.0117,-0.0116,-0.0116,-0.0115,-0.0114,-0.0113,-0.0112,-0.0111,-0.011,-0.011,-0.0109,-0.0108,-0.0107,-0.0106,-0.0105,-0.0104,-0.0104,-0.0103,-0.0102,-0.0101,-0.01,-0.0099,-0.0098,-0.0097,-0.0096,-0.0095,-0.0094,-0.0093,-0.0091,-0.009,-0.0089,-0.0088,-0.0087,-0.0085,-0.0084,-0.0082,-0.0081,-0.008,-0.0078,-0.0076,-0.0075,-0.0073,-0.0071,-0.007,-0.0068,-0.0066,-0.0064,-0.0061,-0.006,-0.0057,-0.0055,-0.0052,-0.0049,-0.0047,-0.0043,-0.004,-0.0036,-0.0033,-0.0029,-0.0023,-0.0021,-0.0017,-0.0012,-0.0003,0.0002,0.0007,0.0015,0.0023,0.0028,0.0036,0.0045,0.0056,0.0069,0.0073,0.0079,0.0084,0.0088,0.0092,0.0096,0.01,0.0102,0.0103,0.0104,0.0105,0.0104,0.0104,0.0102,0.0101,0.0098,0.0095,0.0092,0.0086,0.0083,0.0078,0.0071,0.0067,0.0062,0.0056]},"600":{"a":[-6.0,-5.9,-5.8,-5.7,-5.6,-5.5,-5.4,-5.3,-5.2,-5.1,-5.0,-4.8,-4.7,-4.6,-4.5,-4.4,-4.3,-4.2,-4.1,-4.0,-3.9,-3.8,-3.7,-3.6,-3.5,-3.3,-3.2,-3.1,-3.0,-2.9,-2.7,-2.6,-2.5,-2.4,-2.3,-2.2,-2.1,-2.0,-1.9,-1.8,-1.7,-1.6,-1.5,-1.4,-1.3,-1.2,-1.1,-1.0,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.5,5.7,5.9,6.0,6.1,6.2,6.3,6.4,6.5,6.6,6.7,6.8,6.9,7.0,7.1,7.2,7.3,7.4,7.5,7.6,7.7,7.8,7.9,8.0,8.1,8.2,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9.0,9.1,9.2,9.3,9.4,9.5,9.6,9.7,9.8,9.9,10.0,10.1,10.2,10.3,10.4,10.5,10.6,10.7,10.8,10.9,11.0,11.1,11.2,11.3,11.4,11.5,11.6,11.7,11.8,11.9,12.0,12.1,12.2,12.3,12.4,12.5,12.6,12.7,12.8,12.9,13.0,13.1,13.2,13.3,13.4,13.5,13.6,13.7,13.8,13.9,14.0,14.1,14.2,14.3,14.4,14.5,14.6,14.7,14.8,14.9,15.0],"CL":[-0.5485,-0.5403,-0.5318,-0.523,-0.5127,-0.5025,-0.4923,-0.4818,-0.4714,-0.4612,-0.4511,-0.431,-0.4209,-0.4108,-0.4008,-0.3909,-0.3805,-0.3698,-0.3592,-0.3484,-0.3377,-0.3268,-0.3156,-0.305,-0.295,-0.2742,-0.2636,-0.2531,-0.2428,-0.2326,-0.2113,-0.2005,-0.1896,-0.1788,-0.1678,-0.1567,-0.1459,-0.1353,-0.1247,-0.1139,-0.103,-0.0922,-0.0815,-0.0709,-0.0602,-0.0495,-0.039,-0.0286,-0.0182,-0.0079,0.0022,0.0121,0.0219,0.0317,0.0416,0.0524,0.0667,0.0872,0.1088,0.1291,0.1471,0.1642,0.1794,0.1962,0.2123,0.2299,0.2478,0.2598,0.2704,0.2809,0.2915,0.3021,0.3127,0.3233,0.334,0.3446,0.3553,0.366,0.3767,0.3874,0.3981,0.4089,0.4196,0.4303,0.441,0.4518,0.4625,0.4732,0.4839,0.4947,0.5054,0.5162,0.5269,0.5376,0.5483,0.559,0.5698,0.5804,0.5912,0.6018,0.6125,0.6232,0.6339,0.6445,0.6552,0.6657,0.6764,0.687,0.6976,0.7081,0.7188,0.7398,0.7608,0.7817,0.792,0.8025,0.8127,0.8231,0.8333,0.8436,0.8539,0.8641,0.8743,0.8844,0.8945,0.9046,0.9146,0.9246,0.9345,0.9445,0.9543,0.9642,0.9738,0.9838,0.9935,1.0033,1.013,1.0223,1.0322,1.0416,1.051,1.0605,1.0694,1.0789,1.0877,1.0968,1.1053,1.1141,1.1223,1.1307,1.1389,1.1466,1.1552,1.163,1.1702,1.1787,1.1867,1.1939,1.2003,1.2082,1.2161,1.2229,1.2289,1.2343,1.241,1.2458,1.2481,1.2527,1.256,1.2554,1.2532,1.2551,1.2565,1.258,1.2592,1.2611,1.2628,1.2636,1.2654,1.2659,1.2673,1.2609,1.2653,1.2669,1.2664,1.2583,1.2626,1.2584,1.2432,1.2527,1.2455,1.2357,1.2432,1.2458,1.243,1.213,1.2301,1.2175,1.2074,1.1985,1.201,1.1962,1.1822,1.1891,1.1747],"CD":[0.02227,0.02059,0.01892,0.01703,0.01654,0.01615,0.01579,0.01541,0.01505,0.01466,0.0143,0.01347,0.01306,0.01268,0.01232,0.01194,0.01162,0.01137,0.01113,0.01095,0.01078,0.01063,0.01047,0.01018,0.00975,0.00932,0.0091,0.00888,0.00864,0.00843,0.0081,0.00797,0.00788,0.00779,0.00771,0.00762,0.0075,0.00738,0.00727,0.00717,0.00707,0.00698,0.00689,0.00681,0.0067,0.00661,0.00652,0.00643,0.00633,0.00622,0.00612,0.00601,0.00591,0.00579,0.00568,0.00559,0.00553,0.00551,0.00553,0.00555,0.00557,0.00559,0.00563,0.00564,0.00568,0.00569,0.00571,0.00573,0.00574,0.00576,0.00578,0.0058,0.00584,0.00586,0.0059,0.00592,0.00596,0.00599,0.00604,0.00608,0.00613,0.00617,0.00622,0.00627,0.00633,0.00638,0.00645,0.0065,0.00657,0.00663,0.0067,0.00676,0.00683,0.00691,0.00697,0.00705,0.00712,0.0072,0.00727,0.00737,0.00743,0.00752,0.0076,0.00769,0.00777,0.00787,0.00795,0.00805,0.00814,0.00825,0.00833,0.00854,0.00875,0.00898,0.00912,0.00922,0.00936,0.00947,0.00962,0.00974,0.00988,0.01001,0.01016,0.01031,0.01046,0.01062,0.01078,0.01094,0.01111,0.01127,0.01145,0.01161,0.01181,0.01195,0.01215,0.01232,0.01248,0.01272,0.01286,0.01307,0.01328,0.01347,0.01373,0.01391,0.01417,0.0144,0.01468,0.01494,0.01525,0.01553,0.01583,0.01618,0.01642,0.01674,0.01713,0.01735,0.01763,0.01799,0.01841,0.01867,0.01892,0.01926,0.01967,0.02013,0.02045,0.02092,0.02159,0.02203,0.02256,0.02323,0.02393,0.02442,0.02497,0.02556,0.02621,0.02683,0.02749,0.02825,0.02896,0.0298,0.03057,0.03212,0.03266,0.03349,0.03454,0.03644,0.03705,0.0386,0.04149,0.04153,0.04356,0.04599,0.0463,0.04721,0.04882,0.05412,0.05317,0.05625,0.05902,0.06169,0.06279,0.06495,0.06855,0.06902,0.07276],"CM":[-0.0124,-0.0119,-0.0113,-0.0104,-0.01,-0.0097,-0.0094,-0.0092,-0.009,-0.0088,-0.0085,-0.008,-0.0077,-0.0075,-0.0072,-0.0069,-0.0067,-0.0065,-0.0063,-0.0062,-0.006,-0.0059,-0.0058,-0.0056,-0.0053,-0.005,-0.005,-0.0049,-0.0048,-0.0047,-0.0045,-0.0045,-0.0044,-0.0043,-0.0042,-0.0042,-0.0041,-0.004,-0.0039,-0.0038,-0.0037,-0.0036,-0.0035,-0.0033,-0.0032,-0.003,-0.0029,-0.0026,-0.0024,-0.0022,-0.0019,-0.0015,-0.0011,-0.0007,-0.0002,0.0001,-0.0003,-0.0022,-0.0043,-0.0062,-0.0076,-0.0088,-0.0096,-0.0108,-0.0118,-0.0132,-0.0146,-0.0148,-0.0147,-0.0145,-0.0144,-0.0143,-0.0141,-0.014,-0.0139,-0.0138,-0.0137,-0.0136,-0.0135,-0.0134,-0.0133,-0.0132,-0.0131,-0.013,-0.0129,-0.0128,-0.0127,-0.0127,-0.0126,-0.0125,-0.0124,-0.0123,-0.0123,-0.0122,-0.0121,-0.0121,-0.012,-0.0119,-0.0119,-0.0118,-0.0117,-0.0116,-0.0116,-0.0115,-0.0114,-0.0114,-0.0113,-0.0112,-0.0112,-0.0111,-0.011,-0.0109,-0.0107,-0.0106,-0.0105,-0.0104,-0.0103,-0.0102,-0.0101,-0.01,-0.01,-0.0099,-0.0098,-0.0097,-0.0096,-0.0095,-0.0093,-0.0092,-0.0091,-0.009,-0.0089,-0.0088,-0.0086,-0.0085,-0.0084,-0.0082,-0.0081,-0.0079,-0.0078,-0.0076,-0.0075,-0.0073,-0.0071,-0.007,-0.0068,-0.0066,-0.0064,-0.0061,-0.0059,-0.0056,-0.0054,-0.0051,-0.0048,-0.0045,-0.0041,-0.0039,-0.0036,-0.0032,-0.0027,-0.0024,-0.0021,-0.0017,-0.0012,-0.0007,-0.0002,0.0003,0.0012,0.0018,0.0025,0.0037,0.0051,0.0059,0.0066,0.0073,0.0079,0.0084,0.0089,0.0093,0.0096,0.0099,0.0101,0.0104,0.0105,0.0106,0.0107,0.0105,0.0105,0.0103,0.0097,0.0098,0.0093,0.0085,0.0085,0.0082,0.0077,0.0057,0.0061,0.0048,0.0037,0.0026,0.0021,0.0011,-0.0004,-0.0007,-0.0024]}}};
+
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  function ticks(lo, hi, n) {
+    const span = hi - lo, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+    const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+    return { out, step };
+  }
+  const fmt = (v, d) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(d);
+
+  function lineChart(id, cfg) {
+    const host = document.getElementById(id); if (!host) return;
+    host.innerHTML = '';
+    const h = document.createElement('h4'); h.textContent = cfg.title; host.appendChild(h);
+    if (cfg.sub) { const s = document.createElement('div'); s.className = 'sub'; s.textContent = cfg.sub; host.appendChild(s); }
+    if (cfg.series.length > 1) {
+      const lg = document.createElement('div'); lg.className = 'legend';
+      cfg.series.forEach(s => { const sp = document.createElement('span'); sp.innerHTML = `<i style="background:var(${s.c})"></i>${s.name}`; lg.appendChild(sp); });
+      host.appendChild(lg);
+    }
+    const plot = document.createElement('div'); plot.className = 'plot'; host.appendChild(plot);
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; plot.appendChild(tip);
+    let svg;
+    function draw() {
+      if (svg) svg.remove();
+      const W = Math.max(260, plot.clientWidth), H = Math.round(Math.min(300, Math.max(210, W * 0.58)));
+      const m = { l: 52, r: cfg.endLabels ? 64 : 14, t: 10, b: 40 };
+      const xs = cfg.series.flatMap(s => s.x), ys = cfg.series.flatMap(s => s.y).filter(v => v != null);
+      let [x0, x1] = cfg.xd || [Math.min(...xs), Math.max(...xs)];
+      let [y0, y1] = cfg.yd || [Math.min(...ys), Math.max(...ys)];
+      if (!cfg.yd) { const p = (y1 - y0) * 0.06; y0 -= p; y1 += p; }
+      const tx = ticks(x0, x1, W < 420 ? 5 : 7), ty = ticks(y0, y1, 5);
+      if (!cfg.xd) { x0 = Math.min(x0, tx.out[0]); x1 = Math.max(x1, tx.out[tx.out.length - 1]); }
+      if (!cfg.yd) { y0 = Math.floor(y0 / ty.step) * ty.step; y1 = Math.ceil(y1 / ty.step) * ty.step; }
+      const yt = ticks(y0, y1, 5).out.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9);
+      const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+      const Y = v => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+      svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': cfg.title }, null);
+      plot.insertBefore(svg, tip);
+      const g = el('g', {}, svg);
+      yt.forEach(v => {
+        el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), style: `stroke:var(${Math.abs(v) < 1e-12 ? '--ink-3' : '--rule-2'});stroke-width:1` }, g);
+        const t = el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, g); t.textContent = fmt(v, cfg.yDec ?? 2);
+      });
+      tx.out.filter(v => v >= x0 - 1e-9 && v <= x1 + 1e-9).forEach(v => {
+        el('line', { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 4, style: 'stroke:var(--ink-3)' }, g);
+        const t = el('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle' }, g); t.textContent = fmt(v, cfg.xDec ?? 0);
+      });
+      el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, style: 'stroke:var(--ink-3)' }, g);
+      const xl = el('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', class: 'axis-t' }, g); xl.textContent = cfg.xl;
+      const yl = el('text', { x: 12, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', class: 'axis-t', transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, g); yl.textContent = cfg.yl;
+      (cfg.vmarks || []).forEach(vm => {
+        el('line', { x1: X(vm.x), x2: X(vm.x), y1: m.t, y2: H - m.b, style: 'stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3' }, g);
+        const t = el('text', { x: X(vm.x) + 5, y: m.t + 12, style: 'fill:var(--accent)' }, g); t.textContent = vm.label;
+      });
+      cfg.series.forEach(s => {
+        const pts = s.x.map((x, i) => [x, s.y[i]]).filter(p => p[1] != null && p[0] >= x0 && p[0] <= x1);
+        el('path', { d: 'M' + pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('L'), style: `fill:none;stroke:var(${s.c});stroke-width:2;stroke-linejoin:round;stroke-linecap:round` }, g);
+        if (cfg.dots) pts.forEach(p => el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4, style: `fill:var(${s.c});stroke:var(--panel);stroke-width:2` }, g));
+        if (cfg.endLabels) { const p = pts[pts.length - 1]; const t = el('text', { x: X(p[0]) + 8, y: Y(p[1]) + 4, style: 'fill:var(--ink-2)' }, g); t.textContent = s.short || s.name; }
+      });
+      const hov = el('g', { style: 'display:none' }, svg);
+      const vl = el('line', { y1: m.t, y2: H - m.b, style: 'stroke:var(--ink-3);stroke-width:1' }, hov);
+      const hd = cfg.series.map(s => el('circle', { r: 5, style: `fill:var(${s.c});stroke:var(--panel);stroke-width:2` }, hov));
+      const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, style: 'fill:transparent;cursor:crosshair' }, svg);
+      function move(ev) {
+        const r = svg.getBoundingClientRect(); const px = ev.clientX - r.left, py = ev.clientY - r.top;
+        let rows = [], ax = null, ay = null;
+        if (cfg.mode === 'point') {
+          let best = null;
+          cfg.series.forEach((s, si) => s.x.forEach((x, i) => { if (s.y[i] == null || x < x0 || x > x1) return; const d = (X(x) - px) ** 2 + (Y(s.y[i]) - py) ** 2; if (!best || d < best.d) best = { d, si, i }; }));
+          if (!best) return;
+          const s = cfg.series[best.si]; ax = X(s.x[best.i]); ay = Y(s.y[best.i]);
+          hd.forEach((c, k) => { c.style.display = k === best.si ? '' : 'none'; c.setAttribute('cx', ax); c.setAttribute('cy', ay); });
+          vl.style.display = 'none';
+          rows.push(`<i style="background:var(${s.c})"></i>${s.name}`);
+          rows.push(`${cfg.xk} ${fmt(s.x[best.i], cfg.tipXDec ?? 4)} · ${cfg.yk} ${fmt(s.y[best.i], cfg.tipYDec ?? 3)}`);
+        } else {
+          const xv = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0);
+          let head = null;
+          cfg.series.forEach((s, si) => {
+            let bi = -1, bd = Infinity; s.x.forEach((x, i) => { if (s.y[i] == null) return; const d = Math.abs(x - xv); if (d < bd) { bd = d; bi = i; } });
+            if (bi < 0) { hd[si].style.display = 'none'; return; }
+            if (head == null) head = s.x[bi];
+            hd[si].style.display = ''; hd[si].setAttribute('cx', X(s.x[bi])); hd[si].setAttribute('cy', Y(s.y[bi]));
+            rows.push(`<i style="background:var(${s.c})"></i>${s.short || s.name}  ${fmt(s.y[bi], cfg.tipYDec ?? 3)}`);
+          });
+          ax = X(head); ay = py; vl.style.display = ''; vl.setAttribute('x1', ax); vl.setAttribute('x2', ax);
+          rows.unshift(`${cfg.xk} = ${fmt(head, cfg.tipXDec ?? 1)}`);
+        }
+        hov.style.display = '';
+        tip.innerHTML = rows.join('<br>'); tip.hidden = false;
+        const tw = tip.offsetWidth, th = tip.offsetHeight;
+        let lx = ax + 12; if (lx + tw > W) lx = ax - tw - 12; let ly = Math.min(Math.max(ay - th / 2, 0), H - th);
+        tip.style.left = lx + 'px'; tip.style.top = ly + 'px';
+      }
+      hit.addEventListener('pointermove', move);
+      hit.addEventListener('pointerdown', move);
+      hit.addEventListener('pointerleave', () => { hov.style.display = 'none'; tip.hidden = true; });
+    }
+    draw();
+    let lw = plot.clientWidth;
+    new ResizeObserver(() => { if (Math.abs(plot.clientWidth - lw) > 4) { lw = plot.clientWidth; draw(); } }).observe(plot);
+  }
+
+  const D = AERO;
+  // MH-60 XFoil
+  const mh = [['200', '--s1'], ['400', '--s2'], ['600', '--s3']];
+  lineChart('ch-mh60-cl', { title: 'MH-60 양력 곡선 (XFoil)', xl: '받음각 α [deg]', yl: 'C_l', xk: 'α', series: mh.map(([r, c]) => ({ name: `Re ${r}k`, short: `${r}k`, c, x: D.mh60[r].a, y: D.mh60[r].CL })), xd: [-4, 14], endLabels: true });
+  lineChart('ch-mh60-polar', { title: 'MH-60 항력 극선', sub: '점 위에 올리면 값 표시', xl: 'C_d', yl: 'C_l', xk: 'Cd', yk: 'Cl', mode: 'point', xDec: 3, series: mh.map(([r, c]) => ({ name: `Re ${r}k`, c, x: D.mh60[r].CD, y: D.mh60[r].CL })), xd: [0, 0.03] });
+  lineChart('ch-mh60-cm', { title: 'MH-60 피칭 모멘트 (c/4)', sub: '리플렉스 캠버로 C_m이 0에 가깝게 유지된다', xl: '받음각 α [deg]', yl: 'C_m', xk: 'α', yDec: 3, tipYDec: 4, series: mh.map(([r, c]) => ({ name: `Re ${r}k`, short: `${r}k`, c, x: D.mh60[r].a, y: D.mh60[r].CM })), xd: [-4, 14], yd: [-0.04, 0.02] });
+
+  // VSPAERO T6
+  const T6 = D.vsp.T6;
+  lineChart('ch-vsp-cl', { title: 'VSPAERO T6 · C_L – α', xl: '받음각 α [deg]', yl: 'C_L', xk: 'α', dots: true, series: [{ name: 'T6', c: '--s1', x: T6.a, y: T6.CL }] });
+  lineChart('ch-vsp-cm', { title: 'VSPAERO T6 · C_m – α', sub: 'X_cg = 0.78 m 기준', xl: '받음각 α [deg]', yl: 'C_m', xk: 'α', dots: true, yDec: 2, tipYDec: 4, vmarks: [{ x: 2.31, label: '트림 2.3°' }], series: [{ name: 'T6', c: '--s1', x: T6.a, y: T6.CM }] });
+  lineChart('ch-vsp-cd', { title: 'VSPAERO T6 · 항력 성분', xl: '받음각 α [deg]', yl: 'C_D', xk: 'α', dots: true, yDec: 2, tipYDec: 4, endLabels: true, series: [{ name: 'C_D total', short: 'total', c: '--s1', x: T6.a, y: T6.CD }, { name: 'C_D0 (유해)', short: 'C_D0', c: '--s2', x: T6.a, y: T6.CDo }, { name: 'C_Di (유도)', short: 'C_Di', c: '--s3', x: T6.a, y: T6.CDi }] });
+  lineChart('ch-vsp-ld', { title: 'VSPAERO T6 · 양항비', xl: '받음각 α [deg]', yl: 'L/D', xk: 'α', dots: true, yDec: 0, tipYDec: 2, series: [{ name: 'T6', c: '--s1', x: T6.a, y: T6.LD }], xd: [-3, 15] });
+  // table
+  (function () {
+    const t = document.getElementById('tbl-vsp');
+    let h = '<table><thead><tr><th class="num">α</th><th class="num">C_L</th><th class="num">C_D0</th><th class="num">C_Di</th><th class="num">C_D</th><th class="num">L/D</th><th class="num">C_m</th></tr></thead><tbody>';
+    T6.a.forEach((a, i) => { h += `<tr><td class="num">${a}</td><td class="num">${T6.CL[i].toFixed(4)}</td><td class="num">${T6.CDo[i].toFixed(4)}</td><td class="num">${T6.CDi[i].toFixed(4)}</td><td class="num">${T6.CD[i].toFixed(4)}</td><td class="num">${T6.LD[i].toFixed(2)}</td><td class="num">${T6.CM[i].toFixed(4)}</td></tr>`; });
+    t.innerHTML = h + '</tbody></table>';
+  })();
+  // winglet
+  const T5 = D.vsp.T5, WL = D.vsp['T5(WL1)'];
+  lineChart('ch-wl-ld', { title: '윙렛 유무에 따른 양항비', sub: 'VSPAERO, Mach 0.036, Re 4×10⁵', xl: '받음각 α [deg]', yl: 'L/D', xk: 'α', dots: true, yDec: 0, tipYDec: 2, endLabels: true, xd: [0, 15], series: [{ name: 'T5 기본', short: '기본', c: '--s1', x: T5.a, y: T5.LD }, { name: 'T5 + 윙렛 WL1', short: '윙렛', c: '--s2', x: WL.a, y: WL.LD }] });
+  (function () {
+    let h = ''; T5.a.forEach((a, i) => { if (a < 3) return;
+      const d = (WL.LD[i] / T5.LD[i] - 1) * 100, di = (WL.CDi[i] / T5.CDi[i] - 1) * 100;
+      h += `<tr><td class="num">${a}°</td><td class="num">${T5.LD[i].toFixed(2)}</td><td class="num">${WL.LD[i].toFixed(2)}</td><td class="num">+${d.toFixed(1)}%</td><td class="num">${di.toFixed(1)}%</td></tr>`; });
+    document.getElementById('wl-rows').innerHTML = h;
+  })();
+
+  // XFLR5
+  const X = D.xflr5;
+  const LD = o => o.CL.map((c, i) => c / o.CD[i]);
+  lineChart('ch-x-cl', { title: 'XFLR5 T7 · C_L – α', sub: 'T1 18 m/s, VLM2', xl: '받음각 α [deg]', yl: 'C_L', xk: 'α', tipYDec: 4, series: [{ name: 'XFLR5 18 m/s', c: '--s1', x: X.v18.a, y: X.v18.CL }] });
+  lineChart('ch-x-cm', { title: 'XFLR5 T7 · C_m – α', sub: 'X_cg = 0.80 m, 6.8 kg', xl: '받음각 α [deg]', yl: 'C_m', xk: 'α', yDec: 2, tipYDec: 4, vmarks: [{ x: 2.31, label: '트림 2.3°' }], series: [{ name: 'XFLR5 18 m/s', c: '--s1', x: X.v18.a, y: X.v18.Cm }] });
+  lineChart('ch-x-ld', { title: 'XFLR5 T7 · 양항비 (속도별)', xl: '받음각 α [deg]', yl: 'L/D', xk: 'α', yDec: 0, tipYDec: 2, endLabels: true, xd: [-1, 6], series: [['v18', '18 m/s', '--s1'], ['v19', '19 m/s', '--s2'], ['v20', '20 m/s', '--s3']].map(([k, n, c]) => ({ name: n, c, x: X[k].a, y: LD(X[k]) })) });
+  lineChart('ch-x-v', { title: 'XFLR5 T2 · 6.8 kg을 지지하는 속도', sub: '고정 양력 해석, VLM1', xl: '받음각 α [deg]', yl: '속도 V [m/s]', xk: 'α', yDec: 0, tipYDec: 1, yd: [10, 40], xd: [0, 5], vmarks: [{ x: 2.12, label: '트림 21.9 m/s' }], series: [{ name: 'T2 고정양력', c: '--s1', x: X.t2.a, y: X.t2.V }] });
+
+  // gantt
+  (function () {
+    const g = document.getElementById('gantt');
+    const rows = [['1.1 자료 수집', 0, 2], ['1.2 컨셉 선정', 0, 3], ['1.3 설계 목표 설정', 2, 3], ['2.1 형상 설계', 3, 4], ['2.2 형상 해석', 3, 4], ['2.3 초기 제원 설정', 4, 4], ['3.1 구조 설계', 4, 4], ['3.2 구조 해석', 4, 4], ['4.1 탑재장비 선정', 4, 4], ['4.2 탑재장비 확인', 4, 4], ['5.1 제작', 4, 7], ['5.2 문제점 분석', 8, 12], ['6.1 보고서 작성', 5, 8], ['7.1 지상활주 시험', 7, 7], ['7.2 시험 비행', 7, 7], ['7.3 비행 문제점 분석', 7, 7], ['8.1 대회 준비', 8, 12]];
+    let h = '<div class="h lab">월</div><div class="h m">6월</div><div class="h m5">7월</div><div class="h m">8월</div><div class="h lab">주차</div>';
+    [2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4].forEach(w => h += `<div class="h">${w}</div>`);
+    rows.forEach(([n, s, e]) => { h += `<div class="lab">${n}</div>`; for (let i = 0; i < 13; i++) h += `<div class="${i >= s && i <= e ? 'on' : ''}"></div>`; });
+    g.innerHTML = h;
+  })();
+
+  // toc highlight
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section').forEach(s => io.observe(s));
+})();
+</script>
+
+</body></html>
