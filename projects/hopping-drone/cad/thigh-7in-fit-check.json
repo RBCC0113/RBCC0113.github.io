@@ -1,0 +1,311 @@
+{
+ "servo case in its pocket": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 0.5,
+  "ok": true
+ },
+ "servo ears": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 0.5,
+  "ok": true
+ },
+ "servo spline boss": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 11.16,
+  "ok": true
+ },
+ "servo drop-in path (case footprint, +y)": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 0.5,
+  "ok": true
+ },
+ "servo drop-in path (ear footprint, above the ledge)": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 0.5,
+  "ok": true
+ },
+ "servo wire exit (short end)": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 0.71,
+  "ok": true
+ },
+ "fork horn arms + hubs, swept over the horn range": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 0.5,
+  "ok": true
+ },
+ "horn bridge / spring clevis, swept": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 2.5,
+  "ok": true
+ },
+ "horn bridge vs servo case overlap mm3": 0.0,
+ "horn bridge vs servo ears overlap mm3": 0.0,
+ "ear screw 0 ledge fill": 0.98,
+ "ear screw 1 ledge fill": 0.97,
+ "ear screw 2 ledge fill": 0.79,
+ "ear screw 3 ledge fill": 0.8,
+ "knee spring (OD 9) over horn x knee poses": {
+  "overlap_voxels": 0,
+  "overlap_mm3": 0.0,
+  "min_gap_mm": 2.24,
+  "ok": true
+ },
+ "knee spring vs servo case overlap mm3": 6.8,
+ "shin over the knee range": [
+  {
+   "knee_deg_from_stop": 0.5,
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 5.5,
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 1.0
+  },
+  {
+   "knee_deg_from_stop": 10.5,
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 1.0
+  },
+  {
+   "knee_deg_from_stop": 15.5,
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 1.0
+  },
+  {
+   "knee_deg_from_stop": 20.5,
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.71
+  },
+  {
+   "knee_deg_from_stop": 25.5,
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 1.0
+  },
+  {
+   "knee_deg_from_stop": 30.5,
+   "overlap_mm3": 0.0,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 35.5,
+   "overlap_mm3": 11.8,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 40.5,
+   "overlap_mm3": 30.0,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 45.5,
+   "overlap_mm3": 60.8,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 50.5,
+   "overlap_mm3": 89.1,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 55.5,
+   "overlap_mm3": 105.2,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 60.5,
+   "overlap_mm3": 141.2,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 65.5,
+   "overlap_mm3": 379.8,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 70.5,
+   "overlap_mm3": 713.9,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 75.5,
+   "overlap_mm3": 1084.8,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 80.5,
+   "overlap_mm3": 1412.2,
+   "min_gap_mm": 0.5
+  },
+  {
+   "knee_deg_from_stop": 85.5,
+   "overlap_mm3": 1718.1,
+   "min_gap_mm": 0.5
+  }
+ ],
+ "thigh + horn vs hip mount over the hip fold": [
+  {
+   "hip_deg": -22.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -19.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -16.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -13.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -10.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -7.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -4.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -1.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 2.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 5.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 8.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 11.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 14.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 17.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 20.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 23.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 26.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 29.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 32.0,
+   "overlap_points": 0
+  }
+ ],
+ "thigh + horn vs frame over the hip fold": [
+  {
+   "hip_deg": -22.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -19.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -16.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -13.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -10.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -7.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -4.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": -1.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 2.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 5.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 8.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 11.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 14.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 17.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 20.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 23.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 26.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 29.0,
+   "overlap_points": 0
+  },
+  {
+   "hip_deg": 32.0,
+   "overlap_points": 0
+  }
+ ]
+}
