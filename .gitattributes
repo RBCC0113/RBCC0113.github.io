@@ -1,2 +1,3 @@
 /bwb/files/** binary
 /projects/*/cad/** binary
+/projects/hanova-mint/data/*.vsp3 binary

@@ -26,6 +26,18 @@ const projects = [
     process: "OpenVSP로 기체 형상을 검토하고, PX4와 ArduPilot 시뮬레이션 기록에서 접근 경로와 착륙 조건을 비교했습니다."
   },
   {
+    slug: "hanova-mint", title: "Hanova MINT", category: "비행 제어·시뮬레이션",
+    report: "./projects/hanova-mint/",
+    image: "./projects/media/mint-t7-flight.png",
+    summary: "지형과 공력 모델을 표준화해 PX4·ArduPilot의 비행을 같은 시나리오에서 비교하는 시뮬레이션 도구."
+  },
+  {
+    slug: "computational-aircraft-design", title: "비행체전산설계", category: "항공기 설계",
+    report: "./projects/computational-aircraft-design/",
+    image: "./projects/media/course-halo-model.png",
+    summary: "비전설 과제 모음. XFOIL 익형 해석, AVL·XFLR5 비교, BWB, HAPS, VSPAERO, CATIA 구조해석과 HALO 틸트로터 설계."
+  },
+  {
     slug: "hopping-drone", title: "Hoped", category: "비행 제어·시뮬레이션",
     report: "./projects/hopping-drone/",
     image: "./assets/hoped.jpg",

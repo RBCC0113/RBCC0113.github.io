@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="익형 해석에서 시작해 해석 도구 간 교차검증, HAPS 기체 사이징, EDF 구조해석, HALO 틸트로터 기말 설계로 확장한 수업 프로젝트입니다.">
+  <title>비행체전산설계 · Engineering Project Hub</title>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../bwb/bwb.css">
+  <link rel="stylesheet" href="../report.css">
+  <script src="../../bwb/report-enhancements.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav class="shell nav" aria-label="주 메뉴">
+    <a class="brand" href="../../">RBCC<span>0113</span></a><a href="../../#work">전체 프로젝트</a>
+  </nav></header>
+  <div class="shell report-layout">
+    <aside class="report-nav"><nav aria-label="기술보고서 목차">
+      <strong>목차</strong><a href="#airfoil">HW01 · 익형 공력 해석</a>
+<a href="#solvers">HW02 · AVL과 XFLR5 비교</a>
+<a href="#bwb">HW03 · BWB 조종면과 순항 공력</a>
+<a href="#haps">HW04 · 태양광 HAPS 사이징</a>
+<a href="#vspaero">HW05 · A320 계열 날개의 VSPAERO 해석</a>
+<a href="#catia">HW06 · EDF 블레이드와 허브 구조해석</a>
+<a href="#halo">HW99 · HALO급 직렬 하이브리드 틸트로터</a>
+    </nav></aside>
+    <main class="report-content">
+      <header class="report-hero"><p class="label">비전설 · 공력·구조 해석</p><h1>비행체전산설계</h1><p>익형 해석에서 시작해 해석 도구 간 교차검증, HAPS 기체 사이징, EDF 구조해석, HALO 틸트로터 기말 설계로 확장한 수업 프로젝트입니다.</p></header>
+      <section class="report-section" id="airfoil">
+        <h2>HW01 · 익형 공력 해석</h2>
+        <div class="report-prose">
+<p>NACA 2412와 MH-60의 공력 극선을 비교했습니다. XFOIL 결과를 문헌 그래프에서 추출한 데이터와 대조하고, 같은 레이놀즈수 조건에서 양력·항력·피칭 모멘트를 살폈습니다. MH-60의 리플렉스 캠버가 피칭 모멘트에 주는 영향도 확인했습니다.</p>
+<figure class="report-figure"><img src="../media/course-airfoil-compare.png" alt="같은 레이놀즈수 조건에서 NACA 2412와 MH-60 비교" loading="lazy"><figcaption>같은 레이놀즈수 조건에서 NACA 2412와 MH-60 비교</figcaption></figure>
+        </div>
+      </section>
+      <section class="report-section" id="solvers">
+        <h2>HW02 · AVL과 XFLR5 비교</h2>
+        <div class="report-prose">
+<p>T-FLEX 연구의 비교 방법을 따라, 같은 날개 형상에서 AVL과 XFLR5를 실행했습니다. 공개 NACA 2412로 익형을 대체한 날개 단독 모델이므로 원 논문의 전기체 절대값보다 도구 간 차이를 비교하는 데 초점을 뒀습니다.</p><p>비점성 양력기울기와 유도항력은 같은 조건에서 비교하고, XFLR5가 2차원 익형 극선을 이용해 더하는 점성 항력 보정의 영향을 따로 해석했습니다.</p>
+<figure class="report-figure"><img src="../media/course-avl-xflr5.png" alt="동일 날개 형상의 AVL·XFLR5·Python VLM 결과 비교" loading="lazy"><figcaption>동일 날개 형상의 AVL·XFLR5·Python VLM 결과 비교</figcaption></figure>
+        </div>
+      </section>
+      <section class="report-section" id="bwb">
+        <h2>HW03 · BWB 조종면과 순항 공력</h2>
+        <div class="report-prose">
+<p>경상대 MotherGoose에서 이어진 BWB 해석으로, XFLR5에서 순항 양력·항력과 조종면 영향을 비교했습니다. 힌지형 조종면과 유연한 후연 변형에서 양력과 모멘트가 어떻게 바뀌는지 검토했습니다.</p>
+<figure class="report-figure"><img src="../media/course-bwb-morph.png" alt="BWB 후연 변형 조종면 해석" loading="lazy"><figcaption>BWB 후연 변형 조종면 해석</figcaption></figure>
+<p>기체의 설계·제작·실제 비행은 <a href="../../bwb/">BWB 3m MotherGoose 기술보고서</a>에 있습니다.</p>
+        </div>
+      </section>
+      <section class="report-section" id="haps">
+        <h2>HW04 · 태양광 HAPS 사이징</h2>
+        <div class="report-prose">
+<p>18 km에서 장시간 체공하는 태양광 고고도 플랫폼을 설계했습니다. 질량과 무게중심 범위, 순항 필요 동력을 계산하고 VSPAERO와 XFLR5 공력 결과를 교차검증했습니다. 구조 검토에서는 하중과 스파 질량을 함께 고려했습니다.</p>
+<table><thead><tr><th scope="col">항목</th><th scope="col">설계안</th></tr></thead><tbody><tr><th scope="row">날개폭 / 종횡비</th><td>37 m / 약 29</td></tr>
+<tr><th scope="row">질량</th><td>147 kg</td></tr>
+<tr><th scope="row">설계 순항</th><td>18 km 고도에서 진대기속도 25 m/s</td></tr>
+<tr><th scope="row">정적여유</th><td>10% MAC, 추정 중립점 기준</td></tr></tbody></table>
+<div class="report-gallery"><figure class="report-figure"><img src="../media/course-haps-layout.png" alt="HAPS 기체 배치도" loading="lazy"><figcaption>HAPS 기체 배치도</figcaption></figure><figure class="report-figure"><img src="../media/course-haps-validation.png" alt="VSPAERO·XFLR5 결과 교차검증" loading="lazy"><figcaption>VSPAERO·XFLR5 결과 교차검증</figcaption></figure><figure class="report-figure"><img src="../media/course-haps-overnight.png" alt="비행 조건별 필요 동력" loading="lazy"><figcaption>비행 조건별 필요 동력</figcaption></figure></div>
+<p>시뮬레이션용 plant를 만들 때 25 m/s TAS를 6.70 m/s EAS로 환산했습니다. 고정 형상 강체 모델이며 조종면과 실속 모델에는 가정이 들어갑니다.</p>
+<p><a href="cad/haps-hw04.vsp3" download>OpenVSP 기체</a> · <a href="cad/haps-performance.csv" download>성능 요약 CSV</a> · <a href="../hanova-mint/#aero">MINT 공력·안정성 모델</a></p>
+        </div>
+      </section>
+      <section class="report-section" id="vspaero">
+        <h2>HW05 · A320 계열 날개의 VSPAERO 해석</h2>
+        <div class="report-prose">
+<p>같은 날개에서 VSPAERO VLM, VSPAERO 패널법, 자체 Python VLM을 돌렸습니다. 받음각별 양력, 항력, 스팬 하중을 비교해 해석 방식에 따른 차이를 살폈습니다.</p>
+<table><thead><tr><th scope="col">방법</th><th scope="col">양력기울기 (/rad)</th><th scope="col">계산 시간</th></tr></thead><tbody><tr><th scope="row">VSPAERO VLM</th><td>4.685</td><td>38 s</td></tr>
+<tr><th scope="row">VSPAERO 패널법</th><td>5.276</td><td>133 s</td></tr>
+<tr><th scope="row">Python VLM</th><td>4.784</td><td>별도 기록 없음</td></tr></tbody></table>
+<p>이 케이스에서 패널법의 양력기울기는 VSPAERO VLM보다 약 12.6% 컸습니다. 계산 시간은 같은 프로젝트의 해당 실행에서 얻은 값입니다.</p>
+<div class="report-gallery"><figure class="report-figure"><img src="../media/course-a320-lift.png" alt="받음각에 따른 양력계수 비교" loading="lazy"><figcaption>받음각에 따른 양력계수 비교</figcaption></figure><figure class="report-figure"><img src="../media/course-a320-span.png" alt="스팬 방향 양력 하중 분포" loading="lazy"><figcaption>스팬 방향 양력 하중 분포</figcaption></figure></div>
+        </div>
+      </section>
+      <section class="report-section" id="catia">
+        <h2>HW06 · EDF 블레이드와 허브 구조해석</h2>
+        <div class="report-prose">
+<p>105 mm와 120 mm EDF의 블레이드 T형 뿌리와 허브 홈을 CATIA에서 모델링하고, 원심하중을 받아 생기는 응력을 선형 정적 해석으로 검토했습니다. 공개 자료에 없는 제품 치수는 과제의 가정에 따라 역산했습니다.</p>
+<p>회전 막대 해석해와 CATIA 결과를 대조해 응력 오차 0.2%, 변위 오차 0.13% 이내를 확인했습니다. 블레이드 뿌리의 모깎기와 허브 홈은 국부 메시를 따로 세분화했습니다. 허브의 무부하 과회전 하중에서는 계산 안전계수가 약 1.00–1.06까지 낮아졌습니다.</p>
+        </div>
+      </section>
+      <section class="report-section" id="halo">
+        <h2>HW99 · HALO급 직렬 하이브리드 틸트로터</h2>
+        <div class="report-prose">
+<p>6,000 kg급 틸트로터의 형상, 순항 공력, 로터 장착에 따른 종안정성 변화를 비교한 기말 설계입니다. 모델의 날개폭은 9.2 m, 순항 조건은 3,000 m에서 105 m/s TAS입니다.</p>
+<div class="report-gallery"><figure class="report-figure"><img src="../media/course-halo-model.png" alt="HALO 틸트로터 OpenVSP 형상" loading="lazy"><figcaption>HALO 틸트로터 OpenVSP 형상</figcaption></figure><figure class="report-figure"><img src="../media/course-halo-trim.png" alt="나셀 자세에 따른 피칭 모멘트 비교" loading="lazy"><figcaption>나셀 자세에 따른 피칭 모멘트 비교</figcaption></figure></div>
+<p>프로펠러를 제외한 형상에서는 정적여유가 약 29% MAC이었고, 회전 블레이드를 포함한 별도 해석에서는 약 11%로 줄었습니다. MINT에 옮긴 Plant는 프로펠러 없는 공력 결과를 사용한 순항 모델입니다.</p>
+<p><a href="cad/halo-v4.vsp3" download>HALO v4 OpenVSP 형상</a> · <a href="../hanova-mint/#aero">MINT 기체 패키지 적용</a></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
