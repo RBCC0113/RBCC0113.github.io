@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="항공기 설계, 비행 시뮬레이션, 프로젝트 도구 포트폴리오">
+  <title>Engineering Portfolio · RBCC0113</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./portfolio.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="주 메뉴">
+      <a class="brand" href="#top">RBCC<span>0113</span></a>
+      <div class="nav-links"><a href="#work">Projects</a><a href="#about">About</a><a href="#contact">Links</a></div>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="label">ENGINEERING PORTFOLIO</p>
+        <h1 id="hero-title">Design.<br>Simulate.<br><em>Build.</em></h1>
+        <p class="intro">항공기 설계, CAD 모델링, 비행 시뮬레이션을 중심으로 진행한 프로젝트를 소개합니다.</p>
+        <a class="button primary" href="#work">프로젝트 보기</a>
+      </div>
+      <figure class="hero-image">
+        <img src="./assets/ravenx.jpg" alt="RavenX 프로젝트 대표 이미지" fetchpriority="high">
+        <figcaption>RAVENX <span>AIRCRAFT DESIGN</span></figcaption>
+      </figure>
+    </section>
+    <section class="shell section" id="work" aria-labelledby="work-title">
+      <h2 id="work-title">Selected Projects</h2>
+      <div class="grid" id="project-grid"></div>
+      <noscript><p>프로젝트 상세를 보려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+    </section>
+    <section class="shell section about" id="about">
+      <h2>About</h2>
+      <p>항공기 형상과 기구를 모델링하고, 시뮬레이션으로 설계안을 검토하는 작업에 관심이 있습니다.</p>
+    </section>
+  </main>
+  <footer class="shell footer" id="contact">
+    <strong>RBCC0113</strong>
+    <div class="nav-links"><a href="https://github.com/RBCC0113">GitHub</a></div>
+  </footer>
+  <dialog id="project-dialog" aria-labelledby="project-title">
+    <form method="dialog" class="dialog-toolbar"><button class="button" autofocus>닫기</button></form>
+    <img id="project-image" class="detail-image" alt="" hidden>
+    <div class="dialog-body">
+      <p class="label" id="project-category"></p>
+      <h2 id="project-title"></h2>
+      <p id="project-summary"></p>
+      <dl id="project-details"></dl>
+      <div class="actions" id="project-actions" hidden>
+        <a class="button" id="project-pdf">PDF 보기</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

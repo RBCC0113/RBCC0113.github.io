@@ -1,0 +1,9 @@
+# Engineering Portfolio
+
+`index.html`을 브라우저로 열면 미리 볼 수 있습니다. 빌드나 패키지 설치가 필요 없습니다.
+
+프로젝트는 `portfolio.js`의 `projects`에 있습니다. 정리된 본문을 `role`, `process`, `result`에 입력하면 상세 팝업에 표시됩니다. 사진과 PDF는 `assets/`에 넣고 각각 `image`와 `pdf`에 상대 경로를 적습니다.
+
+GitHub Pages에 배포할 때는 이 디렉터리의 파일을 `RBCC0113.github.io` 저장소의 루트에 올립니다. Settings → Pages에서 Deploy from a branch를 선택하고 `main`과 `/ (root)`를 저장합니다.
+
+소개, 프로젝트 상세, 이미지와 PDF는 이 저장소에서 제공됩니다. 외부 서버를 연결하기 전에도 사이트가 동작하며, `main`에 push할 때마다 GitHub Pages가 새 버전을 배포합니다.
