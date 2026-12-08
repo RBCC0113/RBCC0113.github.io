@@ -235,7 +235,7 @@ footer { border-top: 1.5px solid var(--ink); padding-top: 16px; display: grid; g
     </div>
   </div>
   <figure>
-    <img src="img/hero_taxi.jpg" alt="활주로 옆에 놓인 Mother Goose. 보라색 BWB 동체, 넓게 펼친 주익, 수직미익과 조인드 윙, 두 개의 EDF가 보인다." width="1080" height="900">
+    <img class="bwb-cover" src="img/finals-airframe.jpg" alt="본선 기체의 보라색 BWB 동체, 주익과 결합익, EDF 두 개" width="900" height="1600">
     <figcaption>이륙 전 Mother Goose. BWB 동체 위로 두 개의 EDF와 수직미익, 주익과 이어진 조인드 윙.</figcaption>
   </figure>
   <div class="titleblock" role="list" aria-label="주요 제원">
@@ -763,7 +763,13 @@ footer { border-top: 1.5px solid var(--ink); padding-top: 16px; display: grid; g
   </div>
 </section>
 
-<section id="videos"><h2>비행 영상</h2><ul class="video-list"><li><button type="button" data-video="1LJJETUUHeY" data-short="false">MotherGoose 본선 이륙 재생</button><a href="https://www.youtube.com/watch?v=1LJJETUUHeY">YouTube에서 보기</a></li><li><button type="button" data-video="eXj3QoclZss" data-short="false">고정익 창작기 비행 재생</button><a href="https://www.youtube.com/watch?v=eXj3QoclZss">YouTube에서 보기</a></li><li><button type="button" data-video="yD7ELpwwUcQ" data-short="true">경상대 대회 비행 Shorts 재생</button><a href="https://www.youtube.com/shorts/yD7ELpwwUcQ">YouTube에서 보기</a></li><li><button type="button" data-video="q0ahm-OTdSg" data-short="true">2025년 10월 6일 Shorts 재생</button><a href="https://www.youtube.com/shorts/q0ahm-OTdSg">YouTube에서 보기</a></li></ul><div id="video-screen"></div></section>
+<section id="videos"><h2>비행 영상</h2>
+<div class="flight-stills">
+  <figure><img src="img/preliminary-runway.jpg" alt="예선 비행을 앞두고 활주로에 놓인 MotherGoose" width="1600" height="900" loading="lazy"><figcaption>예선 비행 · 이륙 전</figcaption></figure>
+  <figure><img src="img/finals-airframe.jpg" alt="보라색 동체와 결합익이 보이는 본선 기체" width="900" height="1600" loading="lazy"><figcaption>본선 기체 · BWB와 결합익</figcaption></figure>
+  <figure><img class="airborne" src="img/finals-in-flight.jpg" alt="선회하는 MotherGoose의 주익과 랜딩기어" width="900" height="1600" loading="lazy"><figcaption>본선 비행 · 선회</figcaption></figure>
+</div>
+<ul class="video-list"><li><button type="button" data-video="1LJJETUUHeY" data-short="false">MotherGoose 본선 이륙 재생</button><a href="https://www.youtube.com/watch?v=1LJJETUUHeY">YouTube에서 보기</a></li><li><button type="button" data-video="eXj3QoclZss" data-short="false">고정익 창작기 비행 재생</button><a href="https://www.youtube.com/watch?v=eXj3QoclZss">YouTube에서 보기</a></li><li><button type="button" data-video="yD7ELpwwUcQ" data-short="true">경상대 대회 비행 Shorts 재생</button><a href="https://www.youtube.com/shorts/yD7ELpwwUcQ">YouTube에서 보기</a></li><li><button type="button" data-video="q0ahm-OTdSg" data-short="true">2025년 10월 6일 Shorts 재생</button><a href="https://www.youtube.com/shorts/q0ahm-OTdSg">YouTube에서 보기</a></li></ul><div id="video-screen"></div></section>
 <section id="source-files"><h2>도면과 해석 데이터</h2><p><a href="archive.html">도면·원본 자료실 (209개)</a> · <a href="aero-data.json" download>해석 원시 데이터 JSON</a> · <a href="report.md" download>보고서 Markdown</a></p></section><footer>
   <div><b>팀 DuctDuct</b> · 충남대학교 항공우주공학과 飛틀S — 팀장 김민서, 팀원 서무경 · 전정민 · 이주아 · 노수연 · 권희원 · 박상혁 · 김태훈</div>
   <div>자료: 2025 경상대 학술보고서(ductduct V5), 본선심사용 보충자료, OpenVSP 3.43.1 / VSPAERO 결과(BWB(25) v1–T7), XFLR5 v6.62 프로젝트(BWB(MH-60).xfl, MotherGoose_T7), XFoil 6.99 MH-60 polar. XFLR5 결과는 프로젝트 파일에 저장된 plane polar에서 값을 읽어 그렸습니다.</div>
