@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="회전 데토네이션 엔진(RDE)은 두 겹 원통 사이의 좁은 틈에서 폭굉파가 빙글빙글 돌며 연료를 태우는 차세대 추진 엔진입니다."><title>Rotating Detonation Engine · Engineering Project Hub</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../bwb/bwb.css"><link rel="stylesheet" href="../report.css"><script src="../../bwb/report-enhancements.js" defer></script></head>
+<body><header class="site-header"><nav class="shell nav" aria-label="주 메뉴"><a class="brand" href="../../">RBCC<span>0113</span></a><a href="../../#work">전체 프로젝트</a></nav></header>
+
+<div class="shell report-layout"><aside class="report-nav"><nav aria-label="기술보고서 목차"><strong>목차</strong><a href="#overview">프로젝트 개요</a><a href="#technical">핵심 기술</a><a href="#tech-detonation-feasibility-gate">Detonation Check</a><a href="#tech-regenerative-cooling-heat-flux">Regenerative Cooling</a><a href="#tech-aerospike-nozzle-2d-euler">Aerospike Nozzle</a><a href="#tech-self-audit-and-mdo">Design Optimization</a><a href="#tech-monolithic-engine-geometry">Monolithic Engine</a><a href="#tech-graded-gyroid-lattice-cooling">Lattice Cooling</a><a href="#figures">해석 도해</a><a href="#records">개발 기록 · 문제 해결</a></nav></aside><main class="report-content"><header class="report-hero"><p class="label">추진 연구</p><h1>Rotating Detonation Engine</h1><p>회전 데토네이션 엔진(RDE)은 두 겹 원통 사이의 좁은 틈에서 폭굉파가 빙글빙글 돌며 연료를 태우는 차세대 추진 엔진입니다.</p><img class="report-cover" src="../../assets/rotating-deto.jpg" alt="Rotating Detonation Engine 대표 이미지"></header>
+<section class="report-section" id="overview"><h2>프로젝트 개요</h2><div class="report-prose"><p>회전 데토네이션 엔진(RDE)은 두 겹 원통 사이의 좁은 틈에서 폭굉파가 빙글빙글 돌며 연료를 태우는 차세대 추진 엔진입니다.</p>
+<p>이 프로젝트는 RDE를 손으로 설계하는 대신 <strong>설계 프로그램</strong>을 만듭니다. 추진제와 압력, 크기를 넣으면 "폭굉이 실제로 유지되는가", "추력은 얼마인가", "벽이 녹지 않게 냉각되는가", "압력과 열을 버티는가"를 차례로 계산합니다. 마지막에는 금속 3D 프린터로 뽑을 수 있는 STEP/STL 형상을 만듭니다.</p>
+<p>레퍼런스는 LEAP71의 계산 설계 방식입니다. 블랙박스 AI가 아니라 검증된 물리 식과 알고리즘이 형상을 결정합니다. 모든 계산은 이론해나 NASA CEA 같은 기준값과 먼저 비교해 통과해야 결과로 씁니다.</p>
+<p>노즐로는 에어로스파이크(플러그) 형상을 붙였고, 직접 만든 2D 유동 해석기로 고도에 따른 추력 변화를 계산했습니다. 냉각 채널과 gyroid 격자 냉각 구조도 자동 생성합니다. 인젝터·매니폴드·챔버·냉각로·노즐이 볼트 없이 하나로 이어진 '통짜' 엔진 형상까지 만들었습니다.</p>
+<p>불확실한 값은 숫자 하나가 아니라 범위로 보여주는 것이 원칙입니다. 실제 프린팅과 시험으로 검증하는 단계는 아직 남아 있습니다.</p>
+</div><dl class="report-meta"><div><dt>상태</dt><dd>진행 중</dd></div><div><dt>목표</dt><dd>물리 계산과 검증을 사슬로 엮어, 사양 하나로 실현성·성능·냉각·구조를 판정하고 한 덩어리로 프린팅 가능한 3D 엔진 형상을 자동 생성합니다.</dd></div><div><dt>최근 업데이트</dt><dd>2026.10.28</dd></div><div><dt>기술</dt><dd>Python · Cantera · CoolProp · NumPy/SciPy · matplotlib · ZND 적분 · 2D 축대칭 Euler CFD(HLLC/MUSCL) · 특성곡선법(MOC) · 2D 전도 FEA · build123d(OpenCascade) · trimesh · gyroid/격자 생성 · MDO 최적화 · LEAP71 스타일 계산설계</dd></div></dl></section>
+<section class="report-section" id="technical"><h2>핵심 기술</h2><ul class="report-tags"><li><a href="#tech-detonation-feasibility-gate">Detonation Check</a></li><li><a href="#tech-regenerative-cooling-heat-flux">Regenerative Cooling</a></li><li><a href="#tech-aerospike-nozzle-2d-euler">Aerospike Nozzle</a></li><li><a href="#tech-self-audit-and-mdo">Design Optimization</a></li><li><a href="#tech-monolithic-engine-geometry">Monolithic Engine</a></li><li><a href="#tech-graded-gyroid-lattice-cooling">Lattice Cooling</a></li></ul></section>
+<section class="report-section" id="tech-detonation-feasibility-gate"><h2>Detonation Check</h2><div class="report-prose"><figure class="report-figure"><img src="../media/1e13c39c0288.jpg" alt="Detonation Check" loading="lazy"><figcaption>Detonation Check</figcaption></figure>
+<h3>무엇인가</h3>
+<p>회전 데토네이션 엔진(RDE)은 두 겹 원통 사이 좁은 틈(환형부)에서 폭굉파가 빙글빙글 돌며 연료를 태웁니다. 폭굉파에는 '셀 크기(λ)'라는 고유한 무늬 크기가 있습니다. 틈이 셀보다 충분히 넓지 않으면 폭굉이 꺼집니다. 이 기술은 설계 첫 단계에서 "이 엔진에서 폭굉이 유지되는가"를 숫자로 판정하는 실현성 게이트입니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>폭굉이 안 되면 뒤의 냉각·노즐·형상 설계는 모두 의미가 없습니다.</li>
+<li>처음 통합 리포트는 "폭굉 불가(FAIL)"로 나왔습니다. 충전압 1 bar라는 최악 가정에서 틈/셀 비가 약 1이었기 때문입니다.</li>
+<li>이것이 진짜 한계인지, 가정이 만든 착시인지 가려야 했습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>Cantera(화학 평형 계산 라이브러리)로 챔버 상태를 구하고, ZND 적분(폭굉파 내부 구조 계산)과 문헌 보정으로 셀 크기를 계산했습니다.</li>
+<li>판정 기준은 gap/λ입니다. 1 미만은 FAIL, 2 미만은 MARGINAL, 2 이상은 PASS입니다.</li>
+<li>핵심은 셀 크기를 "갓 분사된 신선 혼합기가 폭굉되는 순간의 압력(P_det)"에서 평가하는 것입니다. 셀 크기는 압력에 반비례하기 때문입니다.</li>
+<li>인젝터 재충전(refill) 모델을 만들었습니다. 초크(음속 분사) 인젝터의 충전 시간과 파동 사이 시간을 비교하는 Damköhler 수로 충전 효율을 예측합니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>경계값을 직접 찾았습니다. FAIL 경계는 P_det 1.01 bar, PASS 경계는 1.86 bar입니다.</li>
+<li>인젝터는 역류를 막으려면 어차피 초크로 설계해야 합니다. 이때 매니폴드 압력은 11.2 bar 이상입니다.</li>
+<li>이 조건에서 Da≈0.95, 충전 효율 약 0.61, 압력비 f≈0.69가 나왔습니다. P_det≈4.15 bar, λ=0.81 mm, gap/λ=4.94로 확정 PASS입니다.</li>
+<li>파동 수 1–6개와 불확실성 밴드 전체에서 PASS가 유지됩니다.</li>
+<li>반대로 초크되지 않은 인젝터는 gap/λ 1.21(MARGINAL)과 역류 불안정을 보였습니다. 즉 FAIL은 애초에 만들면 안 되는 설계에서만 나옵니다.</li>
+<li>기준 데이터 오류도 잡았습니다. C2H4/O2 셀 크기 기준값이 0.30 mm로 잘못 들어가 파동 17개라는 답이 나왔습니다. 실측값 약 1.1 mm로 고치자 약 5개로 돌아왔습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>재충전 모델은 아직 실측으로 교정되지 않은 근사식(surrogate)입니다.</li>
+<li>셀 크기 자체에 약 2배 불확실성이 있습니다.</li>
+<li>다음 단계는 실제 RDE의 충전압·셀 크기 측정값으로 모델을 정량 교정하는 것입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-regenerative-cooling-heat-flux"><h2>Regenerative Cooling</h2><div class="report-prose"><figure class="report-figure"><img src="../media/962829eeee4a.jpg" alt="Regenerative Cooling" loading="lazy"><figcaption>Regenerative Cooling</figcaption></figure>
+<h3>무엇인가</h3>
+<p>엔진 벽은 3000 K가 넘는 연소 가스에 닿습니다. 재생냉각은 벽 안에 가는 채널을 뚫고 냉각제를 흘려 열을 빼는 방식입니다. 이 기술은 벽에 들어오는 열(열유속 q″)을 계산하고, 채널 수·크기·냉각 유량·재료를 정해 벽이 녹지 않게 만드는 부분입니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>교과서 식인 Bartz 상관식은 노즐 목 기준이라, 챔버 벽에 쓰면 열을 크게 부풀립니다.</li>
+<li>CH4/O2에서 Bartz 값은 6 bar에서 171 MW/m²까지 나왔습니다. 실측 평균은 대략 5~18 MW/m²였습니다.</li>
+<li>NASA 연구도 측정값이 Bartz의 약 절반이라고 밝혔습니다. 이대로면 실제로 도는 실험 엔진까지 NO-GO로 판정됩니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>실제 질량유속 기반 대류 모델을 기본값으로 바꾸고, Bartz는 보수적 상한으로만 남겼습니다.</li>
+<li>실측 열량계 데이터 두 곳(Aliakbari, Maybee/UAH)의 조건에서 모델을 각각 돌려 보정 계수를 구했습니다. 공개되지 않은 형상 정보는 몬테카를로(무작위 표본 반복)로 퍼뜨려 분포로 냈습니다.</li>
+<li>1D 직렬 열저항(가스막-벽-냉각막) 모델에 CoolProp(실제 유체 물성 라이브러리)을 붙였습니다.</li>
+<li>채널 사이 금속(land)의 과열은 2D 전도 해석으로 따로 계산했습니다. 1D 이론해와 0.74% 이내로 일치합니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>설계 열유속은 2.3 MW/m², 범위 [1.6, 5.1]입니다. 이전 [3.2 … 40]의 13배 폭이 크게 좁아졌습니다.</li>
+<li>물 0.30 kg/s, 108채널×Ø0.8 mm 회로는 측정 범위 전체에서 land 온도를 지켰습니다. 범위 최악(5.1)에서 GRCop-42 564 K, GRX-810 845 K, Inconel718 1033 K(한계 1000 K, 아슬)입니다.</li>
+<li>버티는 데 필요한 최소 유량은 0.4 kg/s 이하였습니다. 설계 유량은 넉넉한 편입니다.</li>
+<li>재료 선택이 열유속 영역에 따라 뒤집혔습니다. 열이 극단적이면 열전도가 낮은 GRX·Inconel은 유량과 무관하게 버티지 못하고, 구리 합금 GRCop-42만 버팁니다.</li>
+<li>실제 채널 모양인 세로 슬롯을 넣자 land 핫스팟 온도차가 +128 K에서 +62 K로 줄었습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>가스측 열유속은 도구 전체에서 가장 불확실한 값입니다. 기준 논문들이 형상·유량을 충분히 공개하지 않은 탓입니다.</li>
+<li>다음 단계는 금속 프린트 엔진과 물 열량계 시험으로 벽 열유속과 핫스팟을 직접 재는 것입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-aerospike-nozzle-2d-euler"><h2>Aerospike Nozzle</h2><div class="report-prose"><figure class="report-figure"><img src="../media/f1b604c89819.jpg" alt="Aerospike Nozzle" loading="lazy"><figcaption>Aerospike Nozzle</figcaption></figure>
+<h3>무엇인가</h3>
+<p>에어로스파이크는 종 모양 대신 가운데 뾰족한 플러그(스파이크)를 따라 가스를 내뿜는 노즐입니다. 바깥 공기압에 따라 배기 흐름이 저절로 넓어지거나 좁아져, 고도가 달라져도 효율을 지킵니다. 이 기술은 그 노즐 형상을 계산으로 만들고, 상용 소프트웨어 없이 직접 만든 2D 유동 해석기로 성능을 확인하는 부분입니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>1D 계산으로는 충격파 세기, 절대 추력, 고도 보상 효과를 볼 수 없었습니다.</li>
+<li>그래서 매번 "2D CFD(전산유체해석) 필요"로 남았습니다.</li>
+<li>상용 CFD는 라이선스와 격자 작업 부담이 컸습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>노즐 목 면적은 유량·특성속도·챔버압에서 정했습니다. 목 면적 208.5 mm², 팽창비 4.0입니다.</li>
+<li>MOC(특성곡선법, 초음속 흐름선을 따라 적분해 충격파 없는 형상을 얻는 방법)로 스파이크 윤곽을 그렸습니다.</li>
+<li>수축부를 목 흐름각 52.1°에 매끄럽게 이었습니다. 접선 잔차는 0.56°입니다.</li>
+<li>비점성 Euler 방정식을 푸는 축대칭 유한체적 해석기를 직접 짰습니다. 2차 MUSCL 재구성과 HLLC 수치 플럭스를 썼습니다.</li>
+<li>쓰기 전에 이론해와 비교했습니다. 목 위치 0.2%, 질량 보존 0.04%, Prandtl-Meyer 팽창 1.1%, 추력 적분 0.1% 오차로 통과했습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>해수면 비점성 추력은 90.1 N이었습니다. 출구압이 25.6 kPa로 대기압보다 훨씬 낮은 과대팽창 상태입니다.</li>
+<li>지상에서 22 km로 올라가면 추력이 92 N에서 130 N으로 약 40% 늘고, 비추력(Isp)은 129 s에서 181 s로 오릅니다.</li>
+<li>마찰(4.15 N)과 잘린 스파이크 끝의 base drag까지 넣은 실제 추력은 해수면 77–86 N, 22 km 124–126 N입니다.</li>
+<li>형상 비교도 했습니다. 간이 지표가 최고라던 굴곡 형상은 CFD 추력이 오히려 최저였습니다. 가장 매끈한 형상은 최고치와 3% 이내였습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>점성과 화학 반응을 뺀 비점성 해석입니다. 상대적인 추세는 믿을 만하지만, 고고도 절대 Isp에는 불확실성이 남습니다.</li>
+<li>폭굉파 자체와 벽 열유속은 이 해석기의 범위 밖입니다.</li>
+<li>해수면 base drag 불확실성은 스파이크를 절반에서 자른 탓이 큽니다. 절단을 줄이거나 base bleed(바닥으로 가스 흘리기)로 줄일 계획입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-self-audit-and-mdo"><h2>Design Optimization</h2><div class="report-prose"><figure class="report-figure"><img src="../media/5b6066925a8e.jpg" alt="Design Optimization" loading="lazy"><figcaption>Design Optimization</figcaption></figure>
+<h3>무엇인가</h3>
+<p>엔진 하나를 설계하려면 냉각, 구조, 성능, 수명이 동시에 맞아야 합니다. 이 기술은 두 부분입니다. 하나는 설계를 24개 항목으로 스스로 채점하는 자체점검입니다. 다른 하나는 MDO(다분야 설계 최적화)로, 모든 물리 한계를 만족하면서 비추력이 가장 높은 설계를 찾습니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>냉각만 보면 GO였던 설계 중 상당수가 실제로는 벽 수명을 못 채웠습니다.</li>
+<li>폭굉파는 벽의 한 점을 약 8 kHz로 반복해서 때립니다. 10초 연소면 약 8만 번입니다. 열과 압력이 겹친 고사이클 피로가 생깁니다.</li>
+<li>열을 받으면 재료 강도도 떨어집니다. GRX-810의 항복강도는 300 K 569 MPa에서 1300 K 140 MPa로 줄어듭니다. 냉각과 구조를 따로 보면 안 됩니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>설계 변수(압력, 틈 폭, 팽창비, 재료) 540개 조합을 자동으로 훑는 스윕을 만들었습니다. 느린 계산은 정밀 계산에 맞춘 대리모델로 바꿔 약 30초에 돕니다.</li>
+<li>각 조합에 피로, 한계 온도(red-line), 임계열유속(냉각제가 끓어 냉각이 무너지는 지점) 게이트를 걸었습니다.</li>
+<li>실패하면 재료·벽두께·유량·연소시간을 바꿔 최소 수정을 찾는 자동 수정 루프를 붙였습니다.</li>
+<li>물리 상수(재료가 정하는 값)와 설계 변수(우리가 푸는 값)를 코드에서 분리했습니다. 한계에 걸리면 상수를 건드리지 않고 설계를 바꿉니다.</li>
+<li>MDO는 재료와 냉각 방식(연료 재생냉각, 별도 냉각제, 막냉각, 히트싱크)까지 변수로 넣고, 냉각제 물성과 벽 온도의 순환 관계를 반복 계산으로 수렴시킵니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>커플링 게이트를 켜자 GO 설계가 475개에서 195개로 줄었습니다. 탈락의 주원인은 피로(340개)였습니다.</li>
+<li>측정 열유속 범위 전체에서 버티는 재료로 Inconel718을 찾았습니다. 극한 열유속에서는 벽을 0.5 mm로 얇게 하는 수정이 더해졌습니다.</li>
+<li>냉각제를 연료 예산(약 15 g/s)으로 묶으면 해가 없다는 결론도 나왔습니다. 솔버는 억지로 통과시키지 않습니다.</li>
+<li>정밀화 후 MDO 최적은 Inconel718, 연료 재생냉각, 벽 0.55 mm, 10초 연소, Isp 170 s였습니다. 실현 가능한 설계는 150개입니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>충격 하중 국소화 계수와 피로 상수는 1차 추정입니다. 판정을 가장 크게 흔드는 두 값입니다.</li>
+<li>3D 구조해석과 실제 재료 피로 시험 데이터로 다시 교정해야 합니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-monolithic-engine-geometry"><h2>Monolithic Engine</h2><div class="report-prose"><figure class="report-figure"><img src="../media/c0e37005d906.jpg" alt="Monolithic Engine" loading="lazy"><figcaption>Monolithic Engine</figcaption></figure>
+<h3>무엇인가</h3>
+<p>이 프로젝트의 최종 산출물은 금속 레이저 3D 프린터(L-PBF, 금속 가루를 레이저로 한 층씩 녹여 쌓는 방식)로 한 번에 뽑는 엔진입니다. 이 기술은 계산된 설계값을 받아 급기 포트, 매니폴드, 오리피스, 챔버, 냉각로, 노즐이 하나의 솔리드로 이어진 3D 형상(STEP/STL)을 만듭니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>계산 숫자만으로는 실제로 만들 수 있는지 알 수 없습니다.</li>
+<li>부품을 볼트로 조립하면 이음매마다 누설과 무게가 생깁니다.</li>
+<li>통짜로 프린팅하면 새로운 문제가 생깁니다. 내부 빈 공간에 가루가 갇히거나, 평평한 천장이 처질 수 있습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>build123d(OpenCascade 기반 파이썬 CAD 라이브러리)로 형상을 코드에서 생성했습니다.</li>
+<li>인젝터 오리피스는 NASA 적층 RDE 사례 규범에 맞춰 사이징했습니다. 산화제 72×Ø0.70 mm, 연료 72×Ø0.42 mm입니다. 0.4 mm 밑으로 떨어지면 "프린팅 불가"로 자동 표시합니다.</li>
+<li>매니폴드는 내부 유속이 오리피스 유속보다 훨씬 낮도록 키워 분배 균일도를 맞췄습니다. 세 회로 모두 96–99%였습니다.</li>
+<li>시스템 단위 프린팅 점검을 만들었습니다. 모든 빈 공간이 0.7 mm 이상 경로로 밖과 이어지는지(가루 배출), 천장이 30° 오버행 규칙을 지키는지, 회로 사이 벽이 충분한지, 빌드 공간에 맞는지 봅니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>점검 도구가 평평한 플레넘 천장이 처진다는 문제를 찾았습니다. 그래서 추진제 플레넘을 아치형 돔으로 바꿨습니다.</li>
+<li>개념 단면 예제에서 6개 공간 모두 가루 배출 OK, 4개 천장 모두 자기지지로 "한 덩어리 프린팅 가능" 판정을 받았습니다.</li>
+<li>최종 완전체 엔진은 급기 포트 → 돔 → 오리피스 144개 → 챔버 → 냉각 환형부 → 역류 냉각 에어로스파이크가 한 솔리드입니다.</li>
+<li>크기는 Ø86×63 mm입니다. 단일 솔리드, 물샐틈없음(watertight), 산화제·연료·냉각 경로 연결이 테스트로 확인됐습니다.</li>
+<li>MDO 최적 설계를 형상으로 만든 뒤 다시 자체점검을 돌려 16 PASS / 0 FAIL을 얻었습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>돔은 대표 형상이고 분배 배플은 없습니다. 오리피스는 충돌각 없는 직선 구멍입니다.</li>
+<li>가루 배출은 연결 관계만 보고, 경로 곡률과 중력 각도는 아직 보지 않습니다.</li>
+<li>실제 프린트 후 CT 촬영과 유동 시험으로 확인해야 합니다. 구리 합금 나선형 열교환기 설계도 진행 중입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-graded-gyroid-lattice-cooling"><h2>Lattice Cooling</h2><div class="report-prose"><figure class="report-figure"><img src="../media/d974eace646b.jpg" alt="Lattice Cooling" loading="lazy"><figcaption>Lattice Cooling</figcaption></figure>
+<h3>무엇인가</h3>
+<p>3D 프린터 슬라이서의 '인필(내부 채움 무늬)' 발상을 냉각에 쓴 기술입니다. 벽에 채널을 뚫는 대신 냉각 영역을 격자로 채우고, 냉각제가 그 빈틈으로 흐르게 합니다. 대표 격자는 gyroid입니다. sin x·cos y + sin y·cos z + sin z·cos x = 0 이라는 수식 하나로 만들어지는 매끈한 곡면 구조입니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>채널 내부에는 지지대를 넣을 수 없어서, 천장이 둥글거나 평평하면 프린팅 중 처집니다.</li>
+<li>RDE는 파동이 지나가며 벽을 고르지 않게 달굽니다. 원주 방향으로 고르게 식히는 구조가 유리합니다.</li>
+<li>문헌 조사에서 TPMS(gyroid 같은 삼중주기 최소곡면) 채널은 열전달 +46%, 원주 균일도 +69%, 압력손실 −7%로 보고됐습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>격자 종류를 세 기준으로 비교했습니다. 지지대 없이 프린팅되는지, 압력손실은 얼마인지(Darcy-Forchheimer 다공성 흐름 식), 하중을 버티는지(Gibson-Ashby 격자 강도 식)입니다.</li>
+<li>축 방향 위치마다 상대밀도를 바꾸는 최적화를 SLSQP(제약 최적화 알고리즘)로 풀었습니다. 목표는 압력손실과 질량 최소, 조건은 벽 온도와 응력 한계입니다.</li>
+<li>스파이크 내부 전체를 gyroid 코어로 채우고, 중심 공급 구멍 → 팁에서 방향 전환 → 격자를 거쳐 출구로 가는 유로를 만들었습니다.</li>
+<li>마칭큐브(수식 곡면을 삼각형 메시로 바꾸는 알고리즘)로 STL을 뽑았습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>같은 조건 비교에서 gyroid는 열 ×5.6, 압력손실 0.15 bar, 구조 여유 ×3.2로 자기지지까지 통과했습니다. 큐빅·옥텟은 수평 부재가 처져 탈락했습니다.</li>
+<li>최적 밀도는 인젝터 쪽 0.55에서 뒤쪽 0.32로 줄었습니다. 균일 격자보다 압력손실 −61%, 질량 −27%입니다.</li>
+<li>격자는 열교환 여유가 커서, 밀도를 정하는 것은 열보다 구조 하중이었습니다.</li>
+<li>밀도가 0.80이면 빈틈이 끊겨 냉각제가 못 흐른다는 점을 자동으로 잡아냅니다.</li>
+<li>20.6만 삼각형의 프린팅용 경사 gyroid STL을 만들었습니다. 조건에 따라 무늬 방향까지 바뀌는 spinodoid 격자도 생성했습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>격자 강도·압력손실 식은 문헌 스케일링이라 순위 비교용입니다.</li>
+<li>정확한 값은 형상별 CFD·FEA와 실측이 필요합니다.</li>
+<li>고압(20 bar 이상)에서는 격자 단독으로 버티지 못해 별도 구조 재킷이 필요합니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="figures"><h2>해석 도해</h2><div class='report-gallery'><figure class="report-figure"><img src="../media/rde-concept_detonation.png" alt="회전폭굉 작동 개념" loading="lazy"><figcaption>회전폭굉 작동 개념</figcaption></figure>
+<figure class="report-figure"><img src="../media/rde-cooling_methods.png" alt="냉각 방식 비교" loading="lazy"><figcaption>냉각 방식 비교</figcaption></figure>
+<figure class="report-figure"><img src="../media/rde-thermal_circuit.png" alt="열 전달 모델" loading="lazy"><figcaption>열 전달 모델</figcaption></figure>
+<figure class="report-figure"><img src="../media/rde-coupling_loop.png" alt="해석 간 연계 흐름" loading="lazy"><figcaption>해석 간 연계 흐름</figcaption></figure>
+<figure class="report-figure"><img src="../media/rde-perf_metrics.png" alt="성능 비교 지표" loading="lazy"><figcaption>성능 비교 지표</figcaption></figure>
+</div></section>
+<section class="report-section" id="records"><h2>개발 기록 · 문제 해결</h2><details class="report-record"><summary><time>2026.10.28</time>문제 해결 · 스파이크 냉각재가 채널을 건너뜀</summary><div class="report-prose"><p>커진 스파이크 헤드 고리가 가운데 공급 구멍(r 45.2 mm)과 겹쳐, 메탄이 채널을 거치지 않고 바로 출구로 빠졌습니다. 닫힌 메시·연결·회로 분리 검사는 모두 통과했습니다.</p>
+<p>채널 부분을 막았을 때 입구와 출구가 이어지는지 보는 우회로 검사를 형상 커널에 넣고(옛 구멍 True, 고친 구멍 False 확인), 헤드 쪽 공급 구멍을 고리 안쪽(r 36.9 mm)으로 줄였습니다. 연결부 천장을 45°로 올리며 다시 생긴 우회로도 같은 방법으로 막았습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · 매니폴드 크기를 유량으로 정하고, 냉각 우회로·인쇄 오버행 점검</summary><div class="report-prose"><p>매니폴드를 유량으로 사이징하고, 냉각재가 채널을 건너뛰는 우회로 검사와 인쇄 오버행 점검을 추가했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>진행 · 새 기준점(Ø120) 3D 형상 생성 — 매니폴드 결함 발견·수정</summary><div class="report-prose"><p>!Ø120 구리 나선 열교환기</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 목 바로 앞에서 카울 채널이 사라짐</summary><div class="report-prose"><p>그림을 그리려고 단면을 보다가 z ≈ 19.6–24.6 mm에서 카울 채널이 하나도 없는 것을 발견했습니다. 원인은 둘이었습니다. ① LOX 입구 매니폴드 반지름을 이미 좁아진 끝단 기준으로 잡아 링이 채널 위에 놓였고, ② 채널과 링을 잇는 연결부가 채널 중심선까지 파고들어 7 mm 높이의 리브(채널 사이 벽)를 깎아냈습니다. 그래서 가장 뜨거운 목 앞 구간이 느린 냉각재 웅덩이가 됐는데, 열 모델은 그곳에 나선 채널이 있다고 계산하고 있었습니다. 헤드 쪽 매니폴드도 같은 문제가 있었습니다.</p>
+<p>링을 채널 바닥 뒤에 두고, 연결부는 채널 바닥과 링 사이 재킷만 뚫도록 고쳤습니다. 매니폴드 높이(z = 3, 21 mm)에서도 채널 108개·리브가 그대로인 것을 확인했고, 링 위치 테스트를 추가했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 스파이크 채널이 끝 3.5 mm에만 생김</summary><div class="report-prose"><p>냉각재가 스파이크 끝에서 들어와 헤드로 나가는 방향일 때, 형상 커널이 입구를 헤드로 가정해 채널 구간을 잘못 잡았습니다. 첫 빌드에서 "스파이크 회로 연결 안 됨"으로 드러났습니다.</p>
+<p>흐름 방향과 관계없이 헤드~끝 전 구간에 채널을 만들고, 연결 검사에 중앙 공급 구멍을 포함했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>결정 · 열유속 1.5배 이상을 버티는 설계점으로 변경 결정</summary><div class="report-prose"><p>10%</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>진행 · 실측 열유속 문헌으로 냉각 설계 점검</summary><div class="report-prose"><p>NASA RDRE 논문들(GRCop-42 열량계 엔진, 케로신 RDRE 열전달, NASA RDRE 개발 현황)과...</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 기존 설계는 열유속 여유가 없음</summary><div class="report-prose"><p>버그를 고치고 열유속을 올려 보니 Ø100·40 bar 설계는 교정 중앙값에서만 닫히고 1.25배에서 실패했습니다. 목 부근에서 LOX의 두 한계(산소와 닿는 구리 벽 500 K, 유속 15 m/s)가 충돌합니다.</p>
+<p>설계가 버티는 최대 열유속 배율을 계산하는 강건성 검사(<code>--robust</code>)를 추가하고, 지름·간극·압력·챔버 길이·막냉각을 다시 탐색했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 전체 테스트에서만 실패하는 교정 테스트</summary><div class="report-prose"><p>패키지가 내보내는 <code>recalibrate()</code> 함수와 같은 이름의 하위 모듈이 있어, 그 모듈이 먼저 불러와지면 함수 자리를 모듈이 덮어썼습니다. 나선 열교환기 모듈이 이 하위 모듈을 쓰면서 드러났습니다.</p>
+<p>패키지 끝에서 함수를 다시 연결했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 열유속 교정값을 바꿔도 결과가 그대로</summary><div class="report-prose"><p>엔진 상태 계산 결과를 저장해 재사용하는데, 저장 키에 교정값과 옵션(목 열유속 지수 등)이 빠져 있어서, 한 번 계산한 설계점은 교정을 바꿔도 예전 값이 나왔습니다.</p>
+<p>키에 교정값과 모든 옵션을 넣고, 이를 확인하는 테스트를 추가했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>마일스톤 · 구리 나선 열교환기 3D 형상 완성·검증</summary><div class="report-prose"><p>!구리 나선 열교환기</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · STL로 저장하면 꼭짓점이 뭉쳐 메시가 꼬임</summary><div class="report-prose"><p>메모리에서는 멀쩡했지만 STL의 낮은 정밀도로 저장하면서 아주 가까운 꼭짓점이 합쳐졌습니다.</p>
+<p>그런 지점을 1 µm만 밀어내고, 검사도 저장된 파일과 같은 정밀도로 하도록 바꿨습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 메시 &quot;수리&quot;가 냉각 채널을 절반으로 줄임</summary><div class="report-prose"><p>틈을 메우려고 쓴 자동 수리가 모든 벽을 반 복셀씩 두껍게 만들어 카울 채널 단면이 7.5</p>
+<p>4.1 mm²로 줄었는데도 검사는 합격으로 나왔습니다. → 수리 단계를 없애 문제가 있으면 그대로 드러나게 하고, 단면을 직접 잘라 채널 크기를 확인하는 검사를 추가했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 형상을 층별로 나눠 만들 때 이음새가 열림</summary><div class="report-prose"><p>계산량을 줄이려 형상을 층별로 나눠 만들었는데, 층마다 계산 범위가 달라 같은 꼭짓점의 좌표가 아주 조금씩 달라져 메시에 틈이 생겼습니다.</p>
+<p>모든 층이 같은 범위를 쓰게 해 이음새 꼭짓점이 정확히 같은 값이 되도록 했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.24</time>진행 · 나선 열교환기 사이징 모듈</summary><div class="report-prose"><p>helix_exchanger.py가 위치마다 벽 한계를 지키는 가장 큰 채널 단면을 고르고, 나선 각도·채널 개수·흐름...</p></div></details>
+<details class="report-record"><summary><time>2026.10.24</time>결정 · 얇은 냉각 막 대신 구리 나선 열교환기로 결정</summary><div class="report-prose"><p>기존 냉각부는 0.5 mm 벽 뒤에 1.6 mm 틈 하나가 있는 &quot;얇은 막&quot;이었고, 압력을 버틸 수 없었습니다....</p></div></details>
+<details class="report-record"><summary><time>2026.10.24</time>문제 해결 · 연료만으로는 열을 다 못 받음</summary><div class="report-prose"><p>메탄 하나로 카울과 스파이크를 모두 식히려 하면 열용량이 모자랐습니다.</p>
+<p>액체산소는 바깥 카울, 메탄은 안쪽 스파이크를 식히는 분리 재생냉각으로 바꿨습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.24</time>문제 해결 · 기존 냉각 막은 압력을 못 버팀</summary><div class="report-prose"><p>지지 리브가 없는 막이라 좌굴 임계압이 약 0.28 bar로, 실제 걸리는 18 bar의 60분의 1에 불과했고 바깥 껍데기도 응력 한계를 30% 넘었습니다.</p>
+<p>고온벽·리브·바깥 재킷의 샌드위치 구조로 바꾸고, 모든 벽 두께를 압력(굽힘·데토네이션 펄스·리브 인장·후프·저주기 피로)으로 계산해 정하게 했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.24</time>진행 · 실측 데이터로 설계 기본값 교정</summary><div class="report-prose"><p>실측 RDE 데이터 검증표의 교정 항목 1–5를 코드에 반영했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.24</time>진행 · 명령줄 설계 프로그램과 나선형 열교환기</summary><div class="report-prose"><p>요구 추력이나 크기만 넣으면 설계·냉각 방식 추천·3D 생성까지 하는 명령줄 도구를 만들고, 구리 나선형 열교환기 설계를 시작했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.09.25</time>마일스톤 · MDO와 완전체 통짜 엔진 완성</summary><div class="report-prose"><p>설계변수 전체를 함께 최적화하는 MDO를 붙이고, 인젝터부터 노즐까지 하나로 이어진 단일 프린팅 엔진을 만들었습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.09.23</time>문제 해결 · 자체점검 결과, 실제로 버티는 설계가 훨씬 적었음</summary><div class="report-prose"><p>냉각만 볼 때는 GO였던 설계 중 상당수가 실제로는 벽 수명 조건을 만족하지 못했습니다.</p>
+<p>피로·red-line 온도·임계열유속 게이트를 스윕에 배선하고, 실패 항목을 자동으로 고치는 루프를 만들었습니다. 측정 열유속 밴드 전체에서 강건한 재료로 Inconel718을 찾았습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.09.17</time>진행 · 통짜 엔진 바디와 gyroid 냉각 코어 생성</summary><div class="report-prose"><p>곡률 최적화 몸체에 conformal 냉각을 넣은 일체형 바디와, 열부하에 맞춰 밀도가 변하는 gyroid 스파이크...</p></div></details>
+<details class="report-record"><summary><time>2026.09.16</time>문제 해결 · 폭굉 실현성 FAIL 판정이 최악 가정 때문이었음</summary><div class="report-prose"><p>충전압 1 bar 가정에서 틈 폭/셀 크기 비가 약 0.99로 나와 실현성 FAIL, 전체 NO-GO로 표시됐습니다.</p>
+<p>인젝터 재충전 모델을 만들어 실제 압력비를 예측했습니다. 어차피 필요한 초크드 인젝터(매니폴드 ≥ 11.2 bar)에서 검출압 약 4.15 bar, 비율 4.94로 PASS가 확정됐습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.09.10</time>진행 · 냉각 채널 사이 핫스팟을 전도 해석으로 계산</summary><div class="report-prose"><p>채널 사이 금속(land)의 과열은 유동이 아니라 열전도 문제임을 밝히고, 2D 전도 해석으로 재료별 판정을 냈습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.09.09</time>문제 해결 · &#x27;2D CFD가 필요하다&#x27;는 벽을 자체 알고리즘으로 넘음</summary><div class="report-prose"><p>다이아몬드 충격파 세기, 절대 추력, 고도 보상 효과는 1D 모델로 알 수 없어 매번 '2D CFD 필요'로 남았습니다.</p>
+<p>비점성 Euler 방정식을 푸는 유한체적 해석기를 만들고 이론해 대비 검증(목 위치 0.2%, Prandtl-Meyer 1.1%, 추력 0.1%)을 통과시켰습니다. 해수면 90 N에서 고도별 추력 회복까지 수치로 얻었습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.09.08</time>마일스톤 · 통합 검증 11/11 통과, 첫 3D 엔진 형상 생성</summary><div class="report-prose"><p>전체 계산 사슬을 외부 기준 11개와 대조해 모두 통과했고, 첫 STEP/STL 엔진과 에어로스파이크 노즐을 만들었습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.09.07</time>문제 해결 · 도구가 &#x27;파동 17개&#x27;라는 비물리적 답을 냄</summary><div class="report-prose"><p>지오메트리 탐색 결과 C2H4/O2 엔진에서 회전 폭굉파가 17개라는 비현실적인 값이 나왔습니다.</p>
+<p>기준값을 1.1 mm로 정정하고 보정 계수를 다시 맞췄습니다. 파동 수가 약 5개로 물리적인 범위에 들어왔습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.09.03</time>문제 해결 · 벽 열유속이 실제보다 크게 부풀려짐</summary><div class="report-prose"><p>Bartz 식은 압력이 오르면 열유속이 급증해 CH4/O2에서 수십~수백 MW/m²를 냈습니다. 실측 평균은 대략 5~18 MW/m²였습니다.</p>
+<p>실제 질량유속 기반 대류 모델을 기본값으로 바꾸고 Bartz는 보수적 상한으로만 남겼습니다. 계산값이 실측 밴드 안에 들어왔고, 실제 운용 중인 C2H4/O2 실험 엔진이 GO로 바뀌었습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.09.02</time>결정 · LEAP71식 결정론적 설계 도구로 방향 확정</summary><div class="report-prose"><p>RDE 문헌과 LEAP71 사례를 조사하고, 생성형 AI가 아닌 물리 기반 설계 자동화 도구를 만들기로 했습니다.</p></div></details>
+</section>
+<footer class="report-source">자료: Project Hub 공개 기술 문서 및 프로젝트 기록.</footer></main></div></body></html>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="RavenX는 테일시터(tail-sitter) 무인기입니다. 테일시터는 꼬리를 땅에 대고 선 채로 수직 이륙한 뒤, 공중에서 몸을 앞으로 눕혀 비행기처럼 나는 방식입니다. 미국 Shield AI의 X-BAT 형상을 참고해 날개폭 약 84 cm, 무게 약 3 kg 크기로 축소했습니다."><title>RavenX · Engineering Project Hub</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../bwb/bwb.css"><link rel="stylesheet" href="../report.css"><script src="../../bwb/report-enhancements.js" defer></script></head>
+<body><header class="site-header"><nav class="shell nav" aria-label="주 메뉴"><a class="brand" href="../../">RBCC<span>0113</span></a><a href="../../#work">전체 프로젝트</a></nav></header>
+
+<div class="shell report-layout"><aside class="report-nav"><nav aria-label="기술보고서 목차"><strong>목차</strong><a href="#overview">프로젝트 개요</a><a href="#tracks">설계·연구 갈래</a><a href="#technical">핵심 기술</a><a href="#tech-jet-vane-thrust-vectoring">Thrust Vectoring</a><a href="#tech-tailsitter-transition-flight">Transition Flight</a><a href="#tech-rl-mpc-transition-gate">Transition Gate</a><a href="#tech-px4-gazebo-ue5-sitl">Digital Twin</a><a href="#tech-hook-on-rod-recovery">Rod Catch Recovery</a><a href="#tech-aero-mass-analysis-morphing">Aero Analysis</a><a href="#figures">해석·검증 그림</a><a href="#records">개발 기록 · 문제 해결</a></nav></aside><main class="report-content"><header class="report-hero"><p class="label">항공기 설계</p><h1>RavenX</h1><p>RavenX는 테일시터(tail-sitter) 무인기입니다. 테일시터는 꼬리를 땅에 대고 선 채로 수직 이륙한 뒤, 공중에서 몸을 앞으로 눕혀 비행기처럼 나는 방식입니다. 미국 Shield AI의 X-BAT 형상을 참고해 날개폭 약 84 cm, 무게 약 3 kg 크기로 축소했습니다.</p><img class="report-cover" src="../../assets/ravenx.jpg" alt="RavenX 대표 이미지"></header>
+<section class="report-section" id="overview"><h2>프로젝트 개요</h2><div class="report-prose"><p>RavenX는 <strong>테일시터(tail-sitter)</strong> 무인기입니다. 테일시터는 꼬리를 땅에 대고 선 채로 수직 이륙한 뒤, 공중에서 몸을 앞으로 눕혀 비행기처럼 나는 방식입니다. 미국 Shield AI의 X-BAT 형상을 참고해 날개폭 약 84 cm, 무게 약 3 kg 크기로 축소했습니다.</p>
+<ul>
+<li><strong>엔진은 하나뿐입니다.</strong> 105 mm 전동 덕트팬(EDF, 프로펠러를 원통 안에 넣은 전기 제트) 한 개로 뜹니다. 프로펠러가 여러 개인 쿼드콥터와 달리, 자세는 배기구 안의 작은 날개 4장(제트베인)으로 바람 방향을 꺾어서 잡습니다. 이것을 <strong>추력편향</strong>이라고 합니다.</li>
+<li><strong>어려운 구간은 두 곳입니다.</strong> 하나는 서 있는 자세에서 누운 자세로 넘어가는 <strong>천이</strong> 구간이고, 다른 하나는 땅이 아니라 <strong>봉에 갈고리를 걸어 착륙</strong>하는 회수 구간입니다.</li>
+<li><strong>지금은 시뮬레이션 단계입니다.</strong> 오토파일럿 PX4와 물리 시뮬레이터 Gazebo로 가상 기체를 만들었고, 2026년 10월에 호버, 천이 왕복, 봉 캐치를 시뮬레이션에서 처음 통과했습니다.</li>
+<li><strong>AI는 '조종'이 아니라 '판단'을 맡습니다.</strong> 빠른 자세 안정화는 PX4가 하고, 강화학습·모델예측 게이트는 '지금 천이를 시작해도 되는가' 같은 모드 결정만 맡도록 설계했습니다.</li>
+</ul>
+<p>모든 수치는 아직 가정값입니다. 실제 덕트팬의 추력을 측정한 뒤 설계 전체를 다시 계산하는 것이 다음 큰 단계입니다.</p>
+</div><dl class="report-meta"><div><dt>상태</dt><dd>진행 중</dd></div><div><dt>목표</dt><dd>105 mm 전동 덕트팬 1개와 추력편향 베인으로 수직 호버, 수평 순항, 역천이, 봉에 걸어 회수하는 착륙까지 해내는 X-BAT 형상 축소 실험기를 설계·검증합니다.</dd></div><div><dt>최근 업데이트</dt><dd>2026.11.04</dd></div><div><dt>기술</dt><dd>PX4 · Gazebo Harmonic · ROS 2 Jazzy · MAVSDK · QGroundControl · Unreal Engine 5 · Pixhawk 6X · C++ Gazebo 플러그인 · Python · OpenVSP/VSPAERO · XFOIL · JavaFoil · 강화학습(PPO · RLlib) · 모델예측 게이트(MPC)</dd></div></dl></section>
+<section class="report-section" id="tracks"><h2>설계·연구 갈래</h2><ul><li><strong>공력·질량·형상</strong> — C2 형상의 공력 계수, 안정성, 실속, 포획 허용 풍속</li><li><strong>PX4 시뮬·비행 코스 최적화</strong> — 바람 속 이륙→천이→순항→역천이→착륙 코스의 시간·에너지 최적화</li><li><strong>ArduPilot 시뮬·정밀착륙·봉 포획</strong> — ArduPilot 테일시터 호버, 정밀착륙, 봉 갈고리 포획 검증</li><li><strong>발사·착륙대(LARS)</strong> — 두 기둥 사이를 오르내리는 봉 하나로 착륙 흡수와 발사를 함께</li><li><strong>통합·Phase 5</strong> — Vision-LiDAR 정밀착륙과 갈고리 포획을 모든 트랙 결과로 묶기</li></ul></section>
+<section class="report-section" id="technical"><h2>핵심 기술</h2><ul class="report-tags"><li><a href="#tech-jet-vane-thrust-vectoring">Thrust Vectoring</a></li><li><a href="#tech-tailsitter-transition-flight">Transition Flight</a></li><li><a href="#tech-rl-mpc-transition-gate">Transition Gate</a></li><li><a href="#tech-px4-gazebo-ue5-sitl">Digital Twin</a></li><li><a href="#tech-hook-on-rod-recovery">Rod Catch Recovery</a></li><li><a href="#tech-aero-mass-analysis-morphing">Aero Analysis</a></li></ul></section>
+<section class="report-section" id="tech-jet-vane-thrust-vectoring"><h2>Thrust Vectoring</h2><div class="report-prose"><figure class="report-figure"><img src="../media/8150253c67ba.jpg" alt="Thrust Vectoring" loading="lazy"><figcaption>Thrust Vectoring</figcaption></figure>
+<h3>무엇인가</h3>
+<p>RavenX는 105 mm 전동 덕트팬(EDF, 원통 속에 프로펠러를 넣은 전기 제트) <strong>한 개</strong>로 뜹니다. 쿼드콥터처럼 모터 회전수 차이로 기울일 수가 없습니다. 그래서 배기구 바로 뒤에 작은 날개 4장, 즉 <strong>제트베인</strong>을 넣었습니다. 베인을 꺾으면 배기 바람의 방향이 바뀌고, 그 반작용이 기체를 돌립니다. 이것을 **추력편향(TVS)**이라고 합니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>꼬리로 서서 떠 있는 동안에는 기체 속도가 거의 0입니다. 날개의 조종면은 바람이 없으면 힘을 못 냅니다.</li>
+<li>그래서 호버 자세는 팬이 만드는 바람으로만 잡아야 했습니다.</li>
+<li>추력편향 방식은 세 가지를 비교했습니다. 덕트 전체를 기울이는 짐벌은 손실이 적지만 무겁고 느립니다. 제트베인은 추력이 5–15% 줄어드는 대신 가볍고 응답이 빠릅니다. 단순함과 무게를 우선해 <strong>베인 4장 방식</strong>을 골랐습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>설계 계산: 노즐이 무게중심에서 0.35 m 떨어져 있어, 호버 추력 24.5 N에서 베인을 15° 꺾으면 측력 6.3 N, 회전력 2.22 N·m가 나옵니다.</li>
+<li>시뮬레이터 기본 양력 모델은 <strong>기체 속도</strong>로만 힘을 계산해서, 호버에서 베인 힘이 0이 됐습니다. 그래서 팬 회전수로 추력을 직접 구하고, 베인이 꺾는 바람의 운동량으로 측력을 만드는 Gazebo 플러그인 <code>JetVaneSystem</code>(C++)을 새로 만들었습니다.</li>
+<li>베인은 ±25°, 서보 응답 50 ms로 모델링했습니다.</li>
+<li>팬이 한 방향으로 돌면 기체가 반대로 돌려는 힘(반력토크)이 늘 생깁니다. 베인 4장을 엇갈려 꺾어(약 11°) 이 힘을 상쇄했습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>2026-10-23, 세 번째 시도에서 첫 호버에 성공했습니다. 5 m 높이 20초 동안 기울기 0.6° 이내, 고도 4.87–5.02 m를 유지했습니다.</li>
+<li>호버 중 북·동 이동과 90° 방향 전환 기동도 해냈습니다(최대 기울기 19°).</li>
+<li>중요한 숫자도 나왔습니다. <strong>베인 편향의 약 44%가 반력토크 상쇄에 늘 쓰입니다.</strong> 실제 자세 제어에 남는 여유는 약 56%입니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>베인 힘은 추력에 비례합니다. 착지해서 스로틀을 끄면 자세 제어력도 0이 되어, 한때 착지 직후 기체가 넘어졌습니다.</li>
+<li>추력 55 N, 베인 효율 계수 0.2 같은 값은 모두 가정값입니다.</li>
+<li>다음은 추력 측정대와 베인 벤치 시험입니다. 편향각별 측력과 추력 손실을 재고, 반력토크가 예상보다 크면 롤 여유부터 다시 계산합니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-tailsitter-transition-flight"><h2>Transition Flight</h2><div class="report-prose"><h3>무엇인가</h3>
+<p>테일시터는 꼬리로 선 채 이륙한 뒤, 공중에서 몸을 앞으로 눕혀 비행기처럼 납니다. 이 넘어가는 구간을 <strong>천이</strong>라고 합니다. 내려올 때는 다시 일어서는 <strong>역천이</strong>를 합니다. RavenX는 오픈소스 오토파일럿 PX4로 이 과정을 제어합니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>호버에서는 베인이, 순항에서는 날개 조종면(엘레본·V-tail)이 일을 합니다. 베인 효율은 추력에 비례하고, 조종면 효율은 비행 속도에 비례합니다.</li>
+<li>처음에는 호버용 고정 배분을 그대로 썼습니다. 전방 천이 자체는 매번 2.8초 만에 됐지만, 순항에 들어가면 롤이 폭주했습니다.</li>
+<li>원인을 찾아 고치지 않으면 테일시터라는 개념이 성립하지 않았습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li><strong>배분기 패치:</strong> PX4가 각 작동기에 명령을 나누는 부분(control allocator)을 고쳤습니다. 비행 단계별 효율 행렬을 쓰고, 대기속도(공기에 대한 속도)에 따라 베인과 조종면 비중을 섞도록 했습니다.</li>
+<li><strong>자체 공력 플러그인:</strong> 표준 Gazebo 공력 모델은 롤·요 감쇠 축이 고정돼 있어, 기수가 위를 보는 테일시터에서는 엉뚱한 축에 걸렸습니다. 그래서 받음각 0–180°를 다루는 <code>RavenXAeroSystem</code>을 직접 작성했습니다.</li>
+<li><strong>플러터 발견:</strong> 17번째 시도에서 진짜 원인이 드러났습니다. 조종면을 약한 물리 관절로 만든 탓에 비행 가속도에 조종면이 ±0.44 rad까지 흔들렸습니다(플러터). PX4 로그에는 명령값만 남아 보이지 않았습니다. 무동력 활공 시험과 플러그인 로그로 찾아냈고, 서보를 운동학 모델로 바꿔 없앴습니다.</li>
+<li>덕트팬 흡입 공기의 항력(램 항력)도 추력축 방향 성분만 넣도록 고쳤습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>2026-10-24, 21번째 시도에서 전체 시험을 통과했습니다.</li>
+<li>순항 20.5 m/s(목표 20), 고도 21.8–31.5 m, ±30° 선회 유지, 역천이 후 착륙 기울기 0°.</li>
+<li>17차 기준 전방 천이는 2.8초, 고도 손실 1.9 m였습니다. 순항 30초 동안 옆미끄럼각은 0.4° 미만이었습니다.</li>
+<li>무동력 활공 시험에서는 0–55 m/s 전 구간이 안정했고, 조종면 부호 4종도 모두 맞게 확인했습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>전방 천이 직후 약 2초 동안 약 8 m 가라앉습니다. 순항 고도 폭의 대부분이 여기서 나옵니다.</li>
+<li>롤 각속도는 명령의 절반 정도만 따라갑니다.</li>
+<li>바람·돌풍 조건은 아직 시험하지 않았습니다. 공력 계수도 손계산 가정값이라 해석 결과로 갱신할 예정입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-rl-mpc-transition-gate"><h2>Transition Gate</h2><div class="report-prose"><h3>무엇인가</h3>
+<p><strong>천이 게이트</strong>는 비행 모드를 고르는 상위 판단기입니다. 매 순간 호버, 전방 천이, 순항, 역천이, 강하 중 하나를 고르고, 실제 조종은 PX4가 합니다. 게이트는 두 갈래로 만들었습니다.</p>
+<ul>
+<li><strong>경로 A:</strong> 학습 없이 모델로 미래를 미리 굴려 보고 고르는 방식(모델예측 제어, MPC).</li>
+<li><strong>경로 B:</strong> 강화학습(시행착오로 정책을 배우는 AI, PPO 알고리즘) 게이트.</li>
+</ul>
+<h3>왜 필요했나</h3>
+<ul>
+<li>팀의 F-16 공중전 강화학습 프로젝트를 점검한 결과, 학습된 정책은 쓸 수 없었습니다. 관측·행동·보상이 모두 달랐고, 10 Hz 정책은 호버 안정화에 너무 느렸습니다.</li>
+<li>그래서 역할을 나눴습니다. 빠른 자세 안정화(100–400 Hz)는 PX4가, 느린 모드 결정(10 Hz)은 게이트가 맡습니다. AI가 기체를 직접 잡지 않아 추락 위험이 줄어듭니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>기존 하네스의 골격을 이식했습니다. PPO 학습기, 커리큘럼(쉬운 단계부터 진급), 시작용 모방 학습, 보상 설계를 재사용했습니다.</li>
+<li>관측은 9개 값입니다. 대기속도, 받음각, 천이율, 고도 마진, 침하율 등입니다.</li>
+<li><strong>안전층(envelope floor):</strong> 고도 여유가 모자라면 게이트의 천이 요청을 무조건 막습니다. 고정 고도가 아니라 강하율로 '지금 회복하면 땅 위에 남는가'를 계산해, 천천히 내려가는 착륙은 허용합니다.</li>
+<li>학습은 빠른 근사 모델(surrogate)에서, 검증은 PX4/Gazebo에서 하도록 환경을 둘로 나눴습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>근사 모델에서 호버→천이→순항→역천이→호버 <strong>완전 왕복</strong>이 성립했습니다.</li>
+<li>낮은 고도에서 천이 요청 20회를 안전층이 <strong>20회 모두</strong> 막았습니다.</li>
+<li>경로 A 게이트는 스크립트 없이 이륙부터 착륙까지 풀미션을 완주했습니다. 63.6초로 스크립트(84초)보다 빨랐지만, 착륙 오차는 9.8 m였습니다.</li>
+<li>테스트가 실제 물리 버그도 잡았습니다. '속도가 생기면 천이' 규칙으로는 호버에서 영영 못 나갑니다. 테일시터는 천이를 시작해야 속도가 생기기 때문입니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>MPC 배선은 모의 플랜트로만 확인했습니다. 실제 PX4/Gazebo 검증은 남아 있습니다.</li>
+<li>PPO 본학습은 아직 하지 않았습니다. 경로 A를 시작점으로 삼아 학습할 계획입니다.</li>
+<li>근사 모델 값을 추력 실측치로 바꾸고, 착륙 정밀도를 높여야 합니다. 착륙 오차 9.8 m는 속도와 정밀도를 맞바꾼 결과로 봅니다.</li>
+<li>학습된 게이트는 안전층과 PX4는 그대로 둔 채 판단 함수만 교체하는 방식으로 배포할 예정입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-px4-gazebo-ue5-sitl"><h2>Digital Twin</h2><div class="report-prose"><figure class="report-figure"><img src="../media/efc633e8339c.jpg" alt="Digital Twin" loading="lazy"><figcaption>Digital Twin</figcaption></figure>
+<h3>무엇인가</h3>
+<p><strong>SITL</strong>(Software-In-The-Loop)은 실제 비행에 쓰는 오토파일럿 소프트웨어를 그대로 돌리되, 센서와 기체를 가상으로 대신하는 시험 방식입니다. RavenX는 세 도구를 이었습니다.</p>
+<ul>
+<li><strong>PX4:</strong> 오토파일럿(비행 제어 소프트웨어).</li>
+<li><strong>Gazebo Harmonic:</strong> 물리 시뮬레이터. 기체가 실제로 어떻게 움직이는지 계산합니다.</li>
+<li><strong>Unreal Engine 5(UE5):</strong> 사실적인 3D 화면을 그리는 게임 엔진.</li>
+</ul>
+<h3>왜 필요했나</h3>
+<ul>
+<li>테일시터는 실기로 바로 시험하기에 위험합니다. 천이나 회수 착륙은 실패하면 기체를 잃습니다.</li>
+<li>처음에는 Gazebo와 UE5를 둘 다 물리 엔진으로 쓰려 했습니다. 하지만 PX4는 한 번에 물리 시뮬레이터 하나만 연결할 수 있었습니다.</li>
+<li>개발 환경도 버전 궁합 때문에 계속 막혔습니다. ROS 1은 Ubuntu 20.04 전용이고, ROS 2 Jazzy와 최신 지상국은 24.04 이상을 요구했습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>환경을 <strong>WSL2 위 Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic</strong>으로 통일했습니다. 지상국 14550, MAVSDK 14540, DDS 8888 포트 구성을 문서로 정리했습니다.</li>
+<li>역할을 나눴습니다. <strong>물리는 Gazebo만</strong> 맡습니다. UE5는 PX4가 추정한 위치·자세를 UDP(포트 14650)로 받아 그리기만 합니다. Python 브리지가 좌표를 변환하고, UE5 쪽에는 C++ 수신 컴포넌트를 만들었습니다.</li>
+<li>RavenX 전용 Gazebo 모델을 만들었습니다. 덕트팬, 제트베인 4장, 엘레본 2장, V-tail 2장, 그리고 자체 플러그인 두 개(<code>JetVaneSystem</code>, <code>RavenXAeroSystem</code>)가 들어갑니다.</li>
+<li>PX4에는 전용 기체 설정(로터 1 + 조종면 6)을 추가했습니다.</li>
+<li>비행 로그를 그래프와 3D 애니메이션으로 바꾸는 스크립트로, 매 시도의 원인을 진단했습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>이 환경에서 2026년 10월 호버(10-23), 천이 왕복(10-24), 봉 캐치 회수(10-24)를 처음 통과했습니다.</li>
+<li>강화학습은 화면 없이 Gazebo를 돌리고, 시연만 UE5로 보여 주는 구조가 마련됐습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>질량, 관성, 추력 곡선, 공력 계수가 모두 가정값입니다. 실측 후 교체해야 합니다.</li>
+<li>계산 속도를 위해 팬 회전을 늦춰 시뮬레이션해서, 팬의 자이로 효과가 작게 나옵니다.</li>
+<li>접촉이 겹칠 때 기체가 튀는 물리 오류가 가끔 보입니다.</li>
+<li>이후 자작 제어기로 PIL(프로세서 연결)→HIL(하드웨어 연결) 시험으로 넘어갈 계획입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-hook-on-rod-recovery"><h2>Rod Catch Recovery</h2><div class="report-prose"><figure class="report-figure"><img src="../media/6436d3493411.jpg" alt="Rod Catch Recovery" loading="lazy"><figcaption>Rod Catch Recovery</figcaption></figure>
+<h3>무엇인가</h3>
+<p>RavenX는 땅 대신 <strong>가로 봉</strong>에 착륙합니다. 기수 아래의 갈고리(후크)를 펼친 뒤, 위에서 내려와 봉에 걸고 매달립니다. 봉은 위아래로 미끄러지는 레일에 달려 있어 충격을 흡수합니다. 소형 무인기를 줄에 걸어 회수하는 ScanEagle SkyHook과 비슷한 원리입니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>추력편향 기체는 베인 힘이 추력에 비례합니다. 착지해서 스로틀을 줄이면 자세 제어력이 사라집니다.</li>
+<li>실제로 시뮬레이션에서 기동 비행 후 착지 순간 기체가 옆으로 넘어졌습니다. 0.7 m/s 충격과 좁은 받침대(±12 cm)가 겹친 결과였습니다.</li>
+<li>그래서 착지 장치 자체가 안정적이어야 한다는 결론을 얻었고, 이것이 갈고리 회수 방식의 근거가 됐습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li><strong>후크:</strong> 팔 0.14 m + 갈고리 0.05 m. 지름 25 mm 봉 기준 정렬 허용 오차는 ±5.75 cm입니다.</li>
+<li><strong>캐치 리그:</strong> 기둥 2개와 높이 1.6 m 봉, 행정 0.30 m 수직 레일(스프링·댐퍼)로 만들었습니다.</li>
+<li><strong>미션 순서:</strong> 이륙 → 봉 위 정렬 → 후크 전개, 접이식 다리 접기 → 정밀 강하(0.25→0.15 m/s) → 봉 하중 확인 → 모터 정지 → 매달림 판정.</li>
+<li><strong>폐루프 정렬:</strong> 위치 추정 오차(약 3.6 cm)와 호버 중 4–5 cm 배회 때문에 한 번 맞추고 내려가면 실패했습니다. 그래서 내려가는 내내 봉과의 상대 위치를 측정해 계속 보정했습니다. 방향(요)도 약 3° 오차가 있어 함께 맞췄습니다.</li>
+<li>PX4의 착지 감지는 흔들리는 매달림을 착지로 보지 못했습니다. 그래서 봉 하중으로 캐치를 판정하고 모터를 끕니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>최종 로직으로 화면 없는 시험 <strong>10/10</strong>, 화면 표시 시험 1/1 매달림에 성공했습니다.</li>
+<li>레일 최대 행정은 20–21 cm로 한계(30 cm) 안이었습니다.</li>
+<li>후크를 펼칠 때의 반동이 기체를 약 12 cm 민다는 사실도 찾았습니다. 그래서 전개 후 안정화하고 다시 정렬합니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>지금 정렬 센서는 시뮬레이터가 아는 <strong>정답 위치</strong>입니다. 실제로는 노이즈와 지연이 있습니다.</li>
+<li>다음은 봉에 붙인 AprilTag 마커를 카메라로 읽는 방식으로 바꾸는 것입니다.</li>
+<li>봉을 위로 끌어올려 발사하는 윈치 겸용 개념은 아직 설계 단계입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-aero-mass-analysis-morphing"><h2>Aero Analysis</h2><div class="report-prose"><figure class="report-figure"><img src="../media/f90b3537fee0.jpg" alt="Aero Analysis" loading="lazy"><figcaption>Aero Analysis</figcaption></figure>
+<h3>무엇인가</h3>
+<p>기체 모양과 부품 배치로 공기력과 무게중심을 계산해, 비행기가 <strong>스스로 안정한지</strong> 확인하는 작업입니다. 핵심 지표는 두 가지입니다.</p>
+<ul>
+<li><strong>정적마진:</strong> 무게중심이 공력 중심(중립점)보다 얼마나 앞에 있는지. 양수여야 피치가 안정합니다.</li>
+<li><strong>Cnβ:</strong> 옆바람을 맞았을 때 기수가 바람 쪽으로 돌아오는지. 양수여야 방향이 안정합니다.</li>
+</ul>
+<h3>왜 필요했나</h3>
+<ul>
+<li>설계 중간에 V자 꼬리(V-tail)를 추가했는데, 무게중심 목표는 꼬리 없는 날개 기준에 머물러 있었습니다.</li>
+<li>시뮬레이터 공력 계수도 손계산 가정값이었습니다. 독립적인 검증이 필요했습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>파이썬 스크립트로 OpenVSP 3.43.1 형상을 만들고, VSPAERO 와류격자법(VLM, 날개를 격자로 나눠 양력을 계산하는 방법)으로 받음각 −4…16°를 해석했습니다.</li>
+<li>부품 25개 목록과 표면 질량 분포로 무게중심과 관성을 계산했습니다.</li>
+<li>다른 AI(Codex)에게 독립 손계산을 맡겨 결과를 대조했습니다. 관성은 4% 이내로 일치했습니다.</li>
+<li>꼬리 크기·각도 변형안, 날개 뒷전을 매끈하게 휘는 <strong>모핑 후연</strong>, 익형 후보를 XFOIL로 비교했습니다.</li>
+<li>별도로 E205 익형의 뒷전을 0–10° 휘는 가변 캠버 스터디도 JavaFoil(Re 2×10⁵)로 했습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li><strong>현 배치는 불안정했습니다.</strong> 정적마진 약 −2%, Cnβ −0.039/rad.</li>
+<li>권장안 V4: V-tail 스팬 260 mm·상반각 55°, 배터리 전방 이동. 정적마진 6.7%(6S)/5.4%(8S), Cnβ +0.060으로 바뀝니다.</li>
+<li>구동기 무게를 반영한 C2 반복에서는 총질량 3.037 kg(+6.5%), 정적마진 5.2%입니다. 대신 호버 피치 가속 여유가 약 35% 줄어듭니다.</li>
+<li>모핑 후연은 같은 뒷전 변위에서 힌지 엘레본보다 효율이 약 1.36배였습니다. 꼬리 트림 여유를 고려하면 +5°까지가 적당합니다.</li>
+<li>꼬리를 수평으로 눕히면 방향 안정이 사라졌습니다. Cnβ가 0이 되는 상반각은 약 38°였습니다.</li>
+<li>E205 스터디: 뒷전을 약 2.3° 휘면 스스로 균형(자기 트림)이 잡히지만, 최대 양항비는 약 25% 줄었습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>VLM은 점성과 실속을 반영하지 않고, 천이 영역(받음각 16° 이상)은 범위 밖입니다.</li>
+<li>부품 위치는 CAD 없이 문서에서 추정한 값입니다. JavaFoil 결과도 절대값은 낙관적입니다.</li>
+<li>설계 문서와 Gazebo 모델에 권장안을 반영하고, 저울·CAD 실측으로 교체할 예정입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="figures"><h2>해석·검증 그림</h2><h3>공력·질량·기체 형상</h3><div class='report-gallery'><figure class="report-figure"><img src="../media/ravenx-aero-aero_01_polar_CL_CD_Cm.png" alt="기준 형상 공력 계수 — CL–α, 극곡선, Cm–α" loading="lazy"><figcaption>기준 형상 공력 계수 — CL–α, 극곡선, Cm–α</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_02_mass_cg_static_margin.png" alt="질량·무게중심·정적 여유 (C2 구성)" loading="lazy"><figcaption>질량·무게중심·정적 여유 (C2 구성)</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_03_inlet_louver_ram_moment.png" alt="CG 뒤 보조 흡입 루버 — 램 모멘트 저감과 정적 여유" loading="lazy"><figcaption>CG 뒤 보조 흡입 루버 — 램 모멘트 저감과 정적 여유</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_04_stall_model_fix.png" alt="sim 날개 실속 모델 정정 — 최대 양력계수 0.71 → 0.85" loading="lazy"><figcaption>sim 날개 실속 모델 정정 — 최대 양력계수 0.71 → 0.85</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_05_turn_stall_margin.png" alt="정상 선회 실속 여유 — 속도 × 경사각 (ravenx_12s 3.91 kg)" loading="lazy"><figcaption>정상 선회 실속 여유 — 속도 × 경사각 (ravenx_12s 3.91 kg)</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_06_capture_wind_limits.png" alt="호버 포획 허용 풍속 — 공력 모멘트가 조종 권한을 얼마나 차지하는지" loading="lazy"><figcaption>호버 포획 허용 풍속 — 공력 모멘트가 조종 권한을 얼마나 차지하는지</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_07_variable_camber_trade.png" alt="가변 캠버(내측 모핑 후연) 트레이드 — C2" loading="lazy"><figcaption>가변 캠버(내측 모핑 후연) 트레이드 — C2</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_08_c2_openvsp_geometry.png" alt="C2 형상 — OpenVSP 모델 렌더 (3D / 평면 / 측면 / 정면)" loading="lazy"><figcaption>C2 형상 — OpenVSP 모델 렌더 (3D / 평면 / 측면 / 정면)</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_09_hover_thrust_axis_moment.png" alt="호버 옆바람 추력축 모멘트 — 바람 방향·풍속 의존" loading="lazy"><figcaption>호버 옆바람 추력축 모멘트 — 바람 방향·풍속 의존</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_10_transition_corridor.png" alt="천이 회랑 — C2 속도별 자세·추력·피치 권한" loading="lazy"><figcaption>천이 회랑 — C2 속도별 자세·추력·피치 권한</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_11_louver_airbrake.png" alt="흡입 루버 겸용 에어브레이크 판정" loading="lazy"><figcaption>흡입 루버 겸용 에어브레이크 판정</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_12_c2_lift_curve.png" alt="C2 받음각별 양력 곡선 — 독립 추정 비교 (0–30°, 0–90°)" loading="lazy"><figcaption>C2 받음각별 양력 곡선 — 독립 추정 비교 (0–30°, 0–90°)</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_13_c2_dutch_roll.png" alt="C2 횡·방향 모드 — 더치롤 감쇠비·주기·롤/옆미끄럼 비" loading="lazy"><figcaption>C2 횡·방향 모드 — 더치롤 감쇠비·주기·롤/옆미끄럼 비</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_14_nose_relocation.png" alt="aero 14 nose relocation" loading="lazy"><figcaption>aero 14 nose relocation</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_15_xbat_3d_v1.png" alt="aero 15 xbat 3d v1" loading="lazy"><figcaption>aero 15 xbat 3d v1</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_16_xbat_layout_v1.png" alt="aero 16 xbat layout v1" loading="lazy"><figcaption>aero 16 xbat layout v1</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_17_xbat_size_compare.png" alt="aero 17 xbat size compare" loading="lazy"><figcaption>aero 17 xbat size compare</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_18_bwb_v2_3d.png" alt="aero 18 bwb v2 3d" loading="lazy"><figcaption>aero 18 bwb v2 3d</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_19_bwb_v2_layout.png" alt="aero 19 bwb v2 layout" loading="lazy"><figcaption>aero 19 bwb v2 layout</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-aero-aero_20_bwb_v2_twist.png" alt="aero 20 bwb v2 twist" loading="lazy"><figcaption>aero 20 bwb v2 twist</figcaption></figure>
+</div><h3>PX4 비행 시뮬레이션</h3><div class='report-gallery'><figure class="report-figure"><img src="../media/ravenx-px4-px4_backtransition_drift_traj.png" alt="px4 backtransition drift traj" loading="lazy"><figcaption>px4 backtransition drift traj</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_n30_land_catch.png" alt="px4 n30 land catch" loading="lazy"><figcaption>px4 n30 land catch</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_opt4_convergence.png" alt="px4 opt4 convergence" loading="lazy"><figcaption>px4 opt4 convergence</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_profile_timeline_calm.png" alt="px4 profile timeline calm" loading="lazy"><figcaption>px4 profile timeline calm</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_regr_span_feet.png" alt="px4 regr span feet" loading="lazy"><figcaption>px4 regr span feet</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_tdcut_w5.png" alt="px4 tdcut w5" loading="lazy"><figcaption>px4 tdcut w5</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_v24_catch_regr.png" alt="px4 v24 catch regr" loading="lazy"><figcaption>px4 v24 catch regr</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_v3_contact_catch.png" alt="px4 v3 contact catch" loading="lazy"><figcaption>px4 v3 contact catch</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_validation_time_energy.png" alt="px4 validation time energy" loading="lazy"><figcaption>px4 validation time energy</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_w5_approach_285_vs_142.png" alt="px4 w5 approach 285 vs 142" loading="lazy"><figcaption>px4 w5 approach 285 vs 142</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_w5re_noise.png" alt="px4 w5re noise" loading="lazy"><figcaption>px4 w5re noise</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-px4-px4_wind_direction_overfit.png" alt="px4 wind direction overfit" loading="lazy"><figcaption>px4 wind direction overfit</figcaption></figure>
+</div><h3>ArduPilot 착륙 및 회수</h3><div class='report-gallery'><figure class="report-figure"><img src="../media/ravenx-ardupilot-01_axis_authority.png" alt="01 axis authority" loading="lazy"><figcaption>01 axis authority</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-02_wind_hover_mixer.png" alt="02 wind hover mixer" loading="lazy"><figcaption>02 wind hover mixer</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-03_stand_release_wind_limit.png" alt="03 stand release wind limit" loading="lazy"><figcaption>03 stand release wind limit</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-04_precland_touchdown.png" alt="04 precland touchdown" loading="lazy"><figcaption>04 precland touchdown</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-05_hook_catch_results.png" alt="05 hook catch results" loading="lazy"><figcaption>05 hook catch results</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-06_gate_fuselage_shape.png" alt="06 gate fuselage shape" loading="lazy"><figcaption>06 gate fuselage shape</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-07_belly_leg_switch_fsm.png" alt="07 belly leg switch fsm" loading="lazy"><figcaption>07 belly leg switch fsm</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-08_gate_v1v2_goaround_fix.png" alt="08 gate v1v2 goaround fix" loading="lazy"><figcaption>08 gate v1v2 goaround fix</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-ardupilot-09_realism_catch_c29_c34.png" alt="09 realism catch c29 c34" loading="lazy"><figcaption>09 realism catch c29 c34</figcaption></figure>
+</div><h3>초기 설계·검증 자료</h3><div class='report-gallery'><figure class="report-figure"><img src="../media/ravenx-2026-10-27-aim_margin_bars.png" alt="aim margin bars" loading="lazy"><figcaption>aim margin bars</figcaption></figure>
+<figure class="report-figure"><img src="../media/ravenx-2026-10-27-cradle_catch_trajectory.png" alt="cradle catch trajectory" loading="lazy"><figcaption>cradle catch trajectory</figcaption></figure>
+</div></section>
+<section class="report-section" id="records"><h2>개발 기록 · 문제 해결</h2><details class="report-record"><summary><time>2026.11.04</time>진행 · 봉 포획 정렬 오차의 원인은 실제 바람 — 측정·질량 아님, 이득↑는 역효과</summary><div class="report-prose"><p>현실화 조건 6 m/s에서 측정 이상화·옛 2.75 kg 모델로 바꿔도 정렬이 나아지지 않았고, 바람만 약풍으로...</p></div></details>
+<details class="report-record"><summary><time>2026.11.04</time>마일스톤 · PX4 N=30: 착륙 30/30, 봉 포획 29/30 (e/278 정정)</summary><div class="report-prose"><p>현실화 조건(GNSS 잡음·봉 측정 잡음·풍 추정 오차·4.39 kg)에서 표본 30개씩 돌렸다. 5 m/s 착륙...</p></div></details>
+<details class="report-record"><summary><time>2026.11.04</time>진행 · 현실 바람 10 m/s 봉 포획: 요 정렬·기울기 45°로 버팀, 정렬 정밀도가 남은 벽</summary><div class="report-prose"><p>현실화 조건에서 10 m/s 포획을 돌리자 헤딩이 바람 쪽으로 도는 문제와 기울기 30° 한계가 나왔다. 요 정렬과...</p></div></details>
+<details class="report-record"><summary><time>2026.11.04</time>결정 · 시뮬 현실성 2차 검증: 개발용 SITL 수준 — 바람·질량·측정 현실화</summary><div class="report-prose"><p>독립 검토 결과 시뮬은 논문 수준이 아니었다. ArduPilot 캐치 &#x27;10 m/s&#x27;가 봉 높이에선 1.6–2.9...</p></div></details>
+<details class="report-record"><summary><time>2026.11.04</time>진행 · PX4 v3: 발 접지 스위치로 5 m/s 착륙 10/10, 봉 상대 속도 제어로 포획 5/5</summary><div class="report-prose"><p>GNSS 잡음 아래서 접지 판정을 발 스위치로, 봉 포획을 봉 상대 측정 직접 속도 제어로 바꾸고 TFmini를 EKF...</p></div></details>
+<details class="report-record"><summary><time>2026.11.04</time>진행 · X-BAT BWB v2 1차: 4.21 kg, CG 추력축 정렬, 추력 대 무게 1.13</summary><div class="report-prose"><p>날개·동체 일체형 BWB로 다시 그려 6S 팩 두 개를 S덕트 좌우에 넣었다. 4.21 kg, SM 4.8 %, CG가...</p></div></details>
+<details class="report-record"><summary><time>2026.11.04</time>진행 · 현실성 보강 뒤 PX4: 5 m/s 착륙 9/10, 봉 포획 2/3 — GNSS 잡음이 원인</summary><div class="report-prose"><p>질량·측정 잡음·GNSS 잡음·풍속 추정 오차를 넣자 5 m/s 착륙이 17/17에서 9/10으로, 4.39 kg 봉...</p></div></details>
+<details class="report-record"><summary><time>2026.11.04</time>문제 해결 · 봉 포획 복행 직후 실패: 고정익 천이·요 정렬 분기 (잠정·약풍)</summary><div class="report-prose"><p>배면 게이트 v2에서 복행 없이 내려간 경우는 전부 포획했지만, 실패는 거의 다 복행 직후에 났다. 봉 옆에서 뒤집히거나 기수가 90–180° 돌다 떨어졌다. (시어 1.0 약풍·2.75 kg 조건이라 게이트 비교용 잠정 결과)</p>
+<p>① update_target_location으로 교체 → 'Transition FW' 0건 확인. ② 복행 진입 목표를 현재 위치로 두고 1 s 뒤 POSITION2에서 후퇴하도록 보강 — 현실화 재시험(c28)에서 검증 중. 후크 접기가 봉을 가두는 별개 문제는 접기를 상승 뒤로 미루는 안 검토.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.11.04</time>진행 · 배면 게이트 v1·v2 × 복행 수정 비교 (c24–c27, 잠정·약풍)</summary><div class="report-prose"><p>게이트 v2가 v1보다 나았고(12/16 vs 8/12) 복행 없이 내려간 v2 10건은 전부 포획했다. 다만 봉 높이...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · PX4 착륙 FSM 정비: 다리 확인 자리, 고정익 52 s 정체 원인</summary><div class="report-prose"><p>착지 전 다리 전개 확인 단계 자리를 만들고, 고정익 구간이 가끔 60 s 늘어나던 원인(A 지점 90 m 원 판정을...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · 배면 다리 리드 스위치 FSM: 줄 끊김에도 착지하지 않고 홀드</summary><div class="report-prose"><p>착지 전 다리 전개를 리드 스위치로 확인하고, 봉 포획 실패 때 지상 착륙으로 전환하는 단계를 넣었다. 비행 중 줄을...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · X-BAT 평면형 v1: 날개폭 1209 mm, SM 5.3 %, 밸러스트 0</summary><div class="report-prose"><p>평면형을 X-BAT로 바꾸고 노즈 S덕트·V-tail은 유지한 첫 판이다. 12S 팩을 S덕트 아래로 옮겨 4.39...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · 접지 즉시 추력 차단 시험: v2 17/17</summary><div class="report-prose"><p>5 m/s 바람에서 접지 즉시 추력 차단 v2(하강 정지 증거만)가 17/17로 차단 없음 14/15보다 나았고,...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>문제 해결 · 5 m/s 접지 직후 상면 쪽 전복: 접지 즉시 추력 차단</summary><div class="report-prose"><p>span 착륙 + 새 배면 발 회귀에서 5 m/s seed 4가 접지 기울기 4°뿐인데 접지 순간 상면 쪽으로 넘어갔다.</p>
+<p>하강이 멈춘 증거가 있을 때만 즉시 disarm하는 v2로 고쳤다. 5 m/s에서 v2 17/17(seed 4 3/3), 차단 없음 14/15. 표본이 작아 통계 확정은 아니지만 PX4 기본으로 켜기로 했다. 실기는 접지 스위치·착지 판정 기반 즉시 차단.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · 동체 충돌 실형상으로 중앙 동체 선접촉 해소, 배면 게이트는 효과 미구분</summary><div class="report-prose"><p>충돌 상자를 실제 동체 단면으로 바꾸자 중앙 동체가 봉에 먼저 닿던 실패가 사라져 포획 10/15가 됐다. 배면...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · 12S 배터리 재배치: 덕트 양옆 팩으로 SM 7.3 %, CG 추력축 정렬</summary><div class="report-prose"><p>12S 팩 2개를 덕트 양옆 볼·LEX 페어링에, ESC를 배면 블리스터로 옮겨 밸러스트 없이 SM 7.27 %가 되고...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · span 착륙 + 새 배면 발 회귀: 무풍·3 m/s 5/5, 5 m/s 4/5</summary><div class="report-prose"><p>배면 발을 +0.20으로 옮긴 지상판에서 span 착륙을 15회 날려 무풍·3 m/s는 회귀가 없었고, 5 m/s에서...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · ESC 앞쪽 이전 점검과 접이식 배면 다리 23 g 반영: 밸러스트 불필요</summary><div class="report-prose"><p>ESC를 STA 250으로 옮겨도 손실·냉각·EMI 문제는 대책으로 해결되고, 발사대의 23 g 접이식 다리를 더해도...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>진행 · 친 카메라 제거 뒤 전방 부품 이전으로 CG 복원 (SM 6.2 %)</summary><div class="report-prose"><p>친 카메라를 빼면 SM이 5.21→3.10 %로 줄어, 항전과 ESC를 앞으로 옮겨 밸러스트 없이 6.22 %로...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>문제 해결 · 5 m/s 바람 접지 때 배면 쪽 전복</summary><div class="report-prose"><p>opt4 코스를 5 m/s 바람에서 날리면 접지 때 기체가 배면(바람 아래) 쪽으로 넘어지는 일이 확률적으로(약 절반) 생겼다.</p>
+<p>착륙할 때 날개 스팬을 바람 방향으로 돌리도록 바꿨다(옆 여유 27° 사용). 5 m/s seed 6개에서 기존 4/6 → 6/6, 평균 142 s·55 Wh. PX4 기본값으로 바꿨다. 하드웨어는 배면 발을 x ≥ +0.15 m로 옮겨 여유 20° 이상을 권고(발사대·설계 창에 전달).</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · PX4 카메라 측정 포획 시험: 지연 200 ms까지 저하 없음</summary><div class="report-prose"><p>진값 대신 잡음·지연을 넣은 카메라 측정값으로 봉 포획을 50회 날려 46회 성공했고, 지연 200 ms까지 성공률이 떨어지지 않았다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · 10 m/s 바람 봉 포획 시뮬: 9 m/s 3/4, 10 m/s 2/4</summary><div class="report-prose"><p>새 목표 풍속 10 m/s를 ArduPilot 시뮬로 확인했다. 9 m/s는 3/4, 10 m/s는 2/4, 매달림...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>문제 해결 · 후크보다 동체가 먼저 봉에 닿아 추락</summary><div class="report-prose"><p>카메라 시험 실패 11건 중 10건이 같은 모양이었다. 후크 입구가 봉 위 0.24–0.56 m일 때 기체가 배면 쪽으로 +11~+59 mm 치우쳐 있으면, 후크보다 동체가 먼저 봉에 닿아 기체가 떨어진다. 6 m/s 바람에서도 나왔다.</p>
+<p>기둥 카메라로 입구가 봉 위 0.6 m일 때부터 배면–봉 간격과 요를 재고, +30 mm를 넘으면 복행하는 게이트를 넣는다(제안, 시험 전).</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · 착륙 카메라 가림 시험: 기둥 카메라 98–100 % 보임</summary><div class="report-prose"><p>카메라 위치안을 ArduPilot 비행 기록과 광선 판정으로 시험했다. 기둥 카메라는 포획 직전을 거의 다 보고, 데크...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · 포획 목표 풍속 평균 10 m/s, 바람 따라 도는 회전 베이스</summary><div class="report-prose"><p>포획 목표를 평균 10 m/s로 올리고 발사·착륙대에 풍향 추종 회전 베이스를 넣었다. 공력상 원본·C2는 성립, 12s는 추력 부족.</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · PX4 비행 코스 opt4 검증: 무풍·3 m/s에서 에너지 13–18 % 절감</summary><div class="report-prose"><p>opt4 최선 코스가 무풍·3 m/s에서 기준보다 빠르고 에너지를 덜 썼고, 5 m/s에서는 이득 없이 접지 전복이 확률적으로 나왔다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>문제 해결 · 추력대중량비와 무게중심이 요구를 못 맞춤</summary><div class="report-prose"><p>질량 예산 v2로 보니 정지추력 55 N(설치 46.8 N) 가정에서 추력대중량비 1.6을 넘는 안은 카본 6S뿐이고, PLA는 어떤 배터리로도 못 미친다. 무게중심도 추력축보다 4–16 mm 아래에 있어 시뮬 요구(±3 mm)를 넘는다.</p>
+<p>EDF 추력대 실측을 최우선으로 해 추력 가정을 확정한다. 배터리를 덕트 좌우 두 팩으로 나눈다(8S는 4S×2 권장). 재료는 카본 또는 LW-PLA 쪽으로 검토한다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · 공력·질량 종합 보고서 발행 (익형·항력·성능·질량 예산 v2)</summary><div class="report-prose"><p>공력 해석 전체를 13장 보고서로 정리하고, 익형 비교·항력 누적·성능·질량 예산 v2를 새로 계산했다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · C2 양력 곡선 검증과 더치롤 경향 확인</summary><div class="report-prose"><p>C2 시뮬 양력 모델은 교차검증 범위 안이라 그대로 쓰고, 고속에서 더치롤 감쇠가 작다는 것을 확인해 제어 게인 유지를 권고했다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>결정 · 봉 포획 허용 풍속을 공력 기준으로 다시 확정</summary><div class="report-prose"><p>공력 모멘트가 조종 권한의 50 %를 넘지 않는 기준으로 다시 계산해, 12s 기체의 포획 허용 풍속을 낮춰 잡았다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>마일스톤 · 요람 발사대 이륙부터 봉 포획까지 8 m/s에서 성공</summary><div class="report-prose"><p>ArduPilot 시뮬에서 요람 발사대 이륙 → 봉 갈고리 포획을 6–8 m/s 바람 6건 중 5건 성공했다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>결정 · 갈고리 조준점은 후크 끝 쪽으로 15 mm</summary><div class="report-prose"><p>조준 0 / −15 / −20 mm를 비교해 가장 여유가 고른 −15 mm로 확정하고, 봉 하중 판정과 마커 위치도 함께 정했다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · 발사대에서 이륙하면 시뮬 속 후크가 봉을 그냥 통과</summary><div class="report-prose"><p>발사대에서 이륙한 뒤 봉에 갈고리를 거는 시험이 바람과 조준에 상관없이 전부 실패했다. 무풍에서도 정렬 −2 mm로 들어갔는데 걸리지 않았다.</p>
+<p>관절 없이 동체를 사방 벽이 감싸는 '요람' 발사대로 시뮬을 바꿨다. 같은 조건에서 후크가 정상적으로 봉에 걸렸다. 이전 발사대판 결과는 모두 무효로 표시했다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.27</time>마일스톤 · 봉 갈고리 캐치 ArduPilot에서 12/14 성공</summary><div class="report-prose"><p>ArduPilot SITL에서 호버 수직강하로 봉에 갈고리를 거는 회수를 무풍~6 m/s 15회 중 13회 성공했고,...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · 테일시터용 정밀착륙 Lua로 4 cm대 접지</summary><div class="report-prose"><p>ArduPilot 기본 정밀착륙은 테일시터에 맞지 않아 Lua로 새로 만들었고, EKF3 기준 무풍 41 mm·4...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · SITL 자세 추정이 사실은 진값이었음</summary><div class="report-prose"><p>10-26까지의 ArduPilot 결과가 실제 추정기(EKF)를 거친 것인지 확인이 필요했다.</p>
+<p>파라미터에 EKF3(AHRS_EKF_TYPE 3)를 명시하고 다시 검증했다. 권한 82/110/81 °/s, 바람 시험 결과 모두 결론이 유지됐다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.26</time>진행 · PX4 비행 코스 최적화에서 강풍 접근 시간 절반으로</summary><div class="report-prose"><p>역천이 지점 표류와 이륙 고도 오판을 고쳐, 5 m/s 바람에서 접근 시간이 285초에서 142초로 줄었다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.26</time>마일스톤 · ArduPilot 3축 권한 통과와 바람 6 m/s 호버</summary><div class="report-prose"><p>ArduPilot 트랙에서 세 축 모두 목표(45°/s 이상)를 넘었고, 6 m/s 바람과 돌풍에서도 호버를 유지했다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.26</time>문제 해결 · ArduPilot 호버 텀블의 진짜 원인은 IMU 방향</summary><div class="report-prose"><p>ArduPilot SITL에서 이륙하면 자세가 발산해 뒤집혔다. DCM 90° 불일치, 자력계 오류, 각속도 부호 역전이 함께 나왔다.</p>
+<p>IMU 자세를 FRD로 맞추고 베인 매핑을 다시 했다(동일 편향=강축, 차동=약한 추력축). 반력 트림과 게인을 권한에 맞춰 정했다. 그 뒤 정상 arming → 4 m 이륙 → 30 초 호버(최대 기울기 0.8°) → 자동 착륙에 성공했다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 시뮬 날개 실속 모델이 양력을 너무 일찍 잃음</summary><div class="report-prose"><p>강풍 코스 선회에서 고정익 고도 유지 실패가 반복됐다.</p>
+<p>CL0·CLa·alpha_stall·blend 값을 다시 맞춰 최대양력계수 0.85(17.7°), 실속속도 19.3 m/s로 고쳤다. 실패했던 강풍 사례를 다시 돌려 착륙까지 성공했고, 이전 최적화 결과는 무효로 하고 다시 돌렸다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>결정 · 발사·착륙대는 2기둥 + 위아래로 움직이는 봉</summary><div class="report-prose"><p>봉 옆 깔때기를 빼고, 두 기둥 사이를 오르내리는 봉 하나로 착륙 흡수와 발사를 같이 한다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.24</time>문제 해결 · 공력 해석에서 현재 배치의 불안정 확인</summary><div class="report-prose"><p>무게중심이 공력 중심보다 뒤에 있어 정적마진이 약 −2%였고, 방향 안정 계수도 음수였습니다.</p>
+<p>V-tail을 스팬 260 mm·상반각 55°로 키우고 배터리를 앞으로 옮기는 안을 권장했습니다. 이 경우 정적마진 6.7%(6S)/5.4%(8S)가 계산됩니다. 설계 문서와 Gazebo 모델 반영은 아직 남아 있습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.24</time>문제 해결 · 천이 후 순항에 들어가자마자 기체가 발산</summary><div class="report-prose"><p>천이 직후 롤이 발산하거나 공중제비, 실속, 피치 40°·11 m/s 고착 후 추락이 반복됐습니다.</p>
+<p>PX4 배분기를 패치해 속도에 따라 베인과 엘레본 비중을 섞도록 했고, 자체 공력 플러그인과 운동학 서보 모델로 플러터를 없앴습니다. 21번째 시도에서 순항 20.5 m/s, ±30° 선회, 역천이와 착륙까지 통과했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.24</time>마일스톤 · 봉에 갈고리를 걸어 회수하는 착륙 10/10 성공</summary><div class="report-prose"><p>기수의 갈고리를 펼쳐 봉에 걸고 매달리는 회수 착륙을 시뮬레이션에서 헤드리스 10회, 화면 표시 1회 모두 성공했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.24</time>문제 해결 · 착지 직후 기체가 넘어지는 문제</summary><div class="report-prose"><p>호버 기동 비행은 잘 됐지만 땅에 닿자마자 기체가 전도됐습니다.</p>
+<p>착륙 속도를 0.4 m/s로 낮추고 착지대를 넓혀 착지 후 기울기 0.1–0.4°로 통과했습니다. 실기에서는 착지 장치 자체가 안정적이어야 한다는 교훈을 얻었고, 이것이 갈고리 회수 방식의 근거가 됐습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.23</time>문제 해결 · 엔진 하나로는 호버 중 자세를 잡을 수 없던 문제</summary><div class="report-prose"><p>가상 기체가 호버 중 자세를 잡지 못했고, 고친 뒤에도 이륙 1초 만에 롤이 발산해 뒤집혔습니다.</p>
+<p>덕트팬 회전수로 추력을 직접 계산해 베인 측력을 만드는 <code>JetVaneSystem</code> 플러그인을 만들고, 토크 계수를 호버 좌표로 바로잡고 게인을 올렸습니다. 3번째 시도에서 5 m 호버 20초, 롤·피치 0.6° 이내로 통과했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.09.21</time>진행 · 날개 뒷전을 휘는 가변 캠버 트레이드 스터디</summary><div class="report-prose"><p>E205 익형의 뒷전을 위로 휘었을 때 자기 트림과 효율이 어떻게 바뀌는지 계산했습니다. 약 2.3°에서 트림이 맞고...</p></div></details>
+<details class="report-record"><summary><time>2026.09.02</time>진행 · 천이 게이트가 시뮬레이션에서 호버→순항→호버 왕복 성공</summary><div class="report-prose"><p>빠른 근사 모델 위에서 게이트가 완전 왕복을 해냈고, 모델예측 방식 게이트는 이착륙 포함 전체 미션을 자율로 완주했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.09.02</time>문제 해결 · Gazebo와 UE5를 동시에 물리 엔진으로 쓸 수 없음</summary><div class="report-prose"><p>PX4·Gazebo·UE5 세 가지를 하나로 묶으려 하자 Gazebo와 UE5(AirSim)가 같은 기체의 물리를 동시에 맡는 충돌이 생겼습니다.</p>
+<p>역할을 나눴습니다. 물리·천이·충돌은 Gazebo가 맡고, UE5는 PX4가 추정한 위치·자세만 UDP로 받아 그리는 렌더 전용으로 바꿨습니다. 이때 오토파일럿도 PX4로 최종 정렬했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.08.25</time>문제 해결 · 개발환경 셋업이 버전 궁합 문제로 계속 막힘</summary><div class="report-prose"><p>ROS, 지상국(QGroundControl), Gazebo가 서로 맞지 않아 설치나 실행이 실패했습니다. 예를 들어 최신 QGC는 Ubuntu 22.04에서 라이브러리 오류로 실행되지 않았습니다.</p>
+<p>WSL2 위 Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic으로 통일하고, 통신 포트(QGC 14550, MAVSDK 14540, DDS 8888)와 절차를 셋업 문서로 정리했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.07.21</time>결정 · 기존 F-16 강화학습은 &#x27;두뇌&#x27;는 버리고 &#x27;골격&#x27;만 재사용</summary><div class="report-prose"><p>팀의 F-16 공중전 강화학습(MotherGoose)을 점검한 결과, 학습된 정책은 쓸 수 없지만 학습 인프라와...</p></div></details>
+<details class="report-record"><summary><time>2026.07.17</time>결정 · 설계사양서 v0.1 작성, 추력편향은 제트베인 방식으로</summary><div class="report-prose"><p>X-BAT 형상 기반 105 mm EDF 테일시터의 예비 설계를 정리하고, 추력편향 3가지 안 중 단순하고 가벼운...</p></div></details>
+</section>
+<footer class="report-source">자료: Project Hub 공개 기술 문서 및 프로젝트 기록.</footer></main></div></body></html>

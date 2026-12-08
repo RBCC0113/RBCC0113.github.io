@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Highrey는 단어를 연결로 기억하는 단어장 입니다."><title>Highrey · Engineering Project Hub</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../bwb/bwb.css"><link rel="stylesheet" href="../report.css"><script src="../../bwb/report-enhancements.js" defer></script></head>
+<body><header class="site-header"><nav class="shell nav" aria-label="주 메뉴"><a class="brand" href="../../">RBCC<span>0113</span></a><a href="../../#work">전체 프로젝트</a></nav></header>
+
+<div class="shell report-layout"><aside class="report-nav"><nav aria-label="기술보고서 목차"><strong>목차</strong><a href="#overview">프로젝트 개요</a><a href="#technical">핵심 기술</a><a href="#tech-word-sentence-graph">Word·Sentence Graph</a><a href="#tech-homonym-split-import">Homonym Split Import</a><a href="#tech-cross-lingual-embedding">Cross-lingual Embedding</a><a href="#tech-homonym-reconciliation">Homonym Reconciliation</a><a href="#tech-graph-spaced-repetition">Graph Spaced Repetition</a><a href="#tech-child-tinylm">Child TinyGPT</a><a href="#tech-web-explorer">Web Word Explorer</a><a href="#demos">결과물과 데모</a><a href="#records">개발 기록 · 문제 해결</a></nav></aside><main class="report-content"><header class="report-hero"><p class="label">웹 도구</p><h1>Highrey</h1><p>Highrey는 단어를 연결로 기억하는 단어장 입니다.</p><img class="report-cover" src="../../assets/highrey.jpg" alt="Highrey 대표 이미지"></header>
+<section class="report-section" id="overview"><h2>프로젝트 개요</h2><div class="report-prose"><p>Highrey는 <strong>단어를 연결로 기억하는 단어장</strong>입니다.</p>
+<p>보통 단어장은 단어와 뜻을 한 줄씩 적습니다. Highrey는 단어를 그물처럼 잇습니다. 비슷한 말(+), 반대말(−), 한국어↔영어 번역이 모두 연결선입니다. <code>happy</code>에서 출발하면 <code>glad</code>, <code>sad</code>를 거쳐 <code>슬픈</code>, <code>비참한</code>으로 넘어가는 식으로 언어의 경계를 넘나들며 탐험할 수 있습니다.</p>
+<p>출발점은 하나의 생각입니다. <strong>단어의 뜻은 따로 적어 두는 것이 아니라, 그 단어가 무엇과 연결되어 있는가 자체</strong>라는 것입니다. <code>happy</code>의 뜻은 joyful·glad와의 연결, sad와의 반대 연결, 그리고 그 단어가 쓰인 문장들의 패턴입니다.</p>
+<p>그래서 두 층으로 만듭니다.</p>
+<ul>
+<li><strong>1층 단어망</strong>: 단어와 단어 사이의 유의·반의·번역·상하위 관계</li>
+<li><strong>2층 문장망</strong>: 사전 정의와 예문을 독립된 문장 노드로 두고, 문장 속 다른 단어로 다시 넘어갈 수 있게 연결</li>
+</ul>
+<p>지금은 <strong>45만 단어, 830만 연결</strong>이 들어 있습니다. 영어는 WordNet 전체(14.9만), 한국어는 우리말샘 전수와 표준국어대사전(30만)입니다. 한국어 동음이의어는 사전의 어깨번호대로 따로 나눴습니다. 예를 들어 '정'은 정(情), 정(井), 정(正) 등 30개가 넘는 다른 단어입니다.</p>
+<p>모든 단어는 LaBSE로 "표제어 + 정의"를 한 벡터로 만들어 같은 의미 공간에 놓았습니다. 그래서 사람이 잇지 않아도 사랑↔love 같은 한↔영 다리가 자동으로 생깁니다.</p>
+<p>그래프를 먹고 자라는 작은 언어모델 <strong>Child</strong>도 키우기 시작했습니다. 기능 탭의 <strong>단어 탐험기</strong>에서 전부 직접 써 볼 수 있습니다.</p>
+<p>광고, 체류 시간 늘리기, 데이터 판매는 하지 않는다는 원칙을 세웠습니다. 목표는 "정말 외워졌나, 생각이 넓어졌나" 하나입니다.</p>
+</div><dl class="report-meta"><div><dt>상태</dt><dd>진행 중</dd></div><div><dt>목표</dt><dd>단어 암기 속도를 높이고 생각의 범위를 넓히는 개인 학습 도구를 만듭니다. 한국어를 중심축으로, 사전보다 빠르게 단어 사이를 탐험할 수 있어야 합니다.</dd></div><div><dt>최근 업데이트</dt><dd>2026.10.30</dd></div><div><dt>기술</dt><dd>Python · SQLite · WordNet(NLTK) · 표준국어대사전·우리말샘 오픈API · LaBSE · FAISS · PyTorch · FastAPI · Cloudflare Tunnel</dd></div></dl></section>
+<section class="report-section" id="technical"><h2>핵심 기술</h2><ul class="report-tags"><li><a href="#tech-word-sentence-graph">Word·Sentence Graph</a></li><li><a href="#tech-homonym-split-import">Homonym Split Import</a></li><li><a href="#tech-cross-lingual-embedding">Cross-lingual Embedding</a></li><li><a href="#tech-homonym-reconciliation">Homonym Reconciliation</a></li><li><a href="#tech-graph-spaced-repetition">Graph Spaced Repetition</a></li><li><a href="#tech-child-tinylm">Child TinyGPT</a></li><li><a href="#tech-web-explorer">Web Word Explorer</a></li></ul></section>
+<section class="report-section" id="tech-word-sentence-graph"><h2>Word·Sentence Graph</h2><div class="report-prose"><figure class="report-figure"><img src="../media/f843f9d29116.jpg" alt="Word·Sentence Graph" loading="lazy"><figcaption>Word·Sentence Graph</figcaption></figure>
+<h3>무엇인가</h3>
+<p>Highrey의 데이터는 두 층으로 된 그래프입니다.</p>
+<ul>
+<li><strong>1층 단어망</strong>: 노드는 단어, 연결은 유의(+)·반의(−)·번역(한↔영)·상하위·부분/전체·파생입니다.</li>
+<li><strong>2층 문장망</strong>: 사전 정의와 예문을 독립된 문장 노드로 둡니다. 단어→정의는 <code>defines</code>, 단어→예문은 <code>used_in</code> 연결입니다.</li>
+</ul>
+<h3>왜 필요했나</h3>
+<ul>
+<li>보통 사전은 단어 옆에 뜻을 텍스트로 붙입니다. 그러면 뜻풀이 속 단어는 막다른 길입니다.</li>
+<li>분포 의미론의 관점에서 단어의 뜻은 "무엇과 연결되어 있는가"입니다. 정의 문장도 그 연결의 일부여야 합니다.</li>
+<li>어떤 사전에도 없는 경험을 노렸습니다. 단어 → 그 단어가 나온 문장 → 문장 속 다른 어려운 단어 → 그 유의어 → … 로 이어지는 핑퐁 탐험입니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>SQLite 파일 하나에 <code>nodes</code>, <code>sentences</code>, <code>edges</code> 세 테이블을 둡니다. 서버도 그래프 DB도 없이 노트북에서 돌아갑니다.</li>
+<li>정의 문장은 원문 그대로 저장합니다. 요약하거나 고쳐 쓰지 않습니다.</li>
+<li>문장을 형태소로 나눠(영어 spaCy, 한국어 Kiwi) 문장 속 내용어를 이미 있는 단어 노드와 잇습니다. 새 노드는 만들지 않아 폭발을 막습니다.</li>
+<li>탐색은 BFS로 여러 홉을 넘어가고, 반의어도 넘어갈 수 있게 하되 가중치 부호(−)로 구분합니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>45만 단어(한국어 30만 · 영어 14.9만), 정의 37.9만 개, 예문 4.8만 개, 연결 830만 개가 약 4.8GB 파일 하나에 들어갔습니다.</li>
+<li>웹 탐험기 기준 이웃 조회와 이웃망(최대 300개 노드)은 수십 ms 안에 끝납니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>처음 경로 탐색은 한 노드씩 BFS라 14.9만 단어에서도 약 0.75초였습니다. 웹 탐험기에서는 양방향 BFS로 바꿔 830만 연결에서 수십 ms로 줄였습니다.</li>
+<li>사용자가 형광펜 친 문장을 2층에 넣고, 그 문장으로 단어의 뜻을 고정하는(sense 고정) 기능이 남았습니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-homonym-split-import"><h2>Homonym Split Import</h2><div class="report-prose"><h3>무엇인가</h3>
+<p>한국어 단어를 표준국어대사전 오픈API에서 가져올 때, 같은 글자라도 어깨번호(sup_no)가 다르면 다른 노드로 저장합니다. 예를 들어 '정'은 <code>ko:정-1</code>부터 <code>ko:정-30</code>까지 30개 노드가 되고, 각각 품사·한자 어원·대표 정의를 갖습니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>'정'을 노드 하나로 두면 정(情)의 유의어와 정(井)의 유의어가 한데 섞입니다. 타고 넘어갈수록 엉뚱한 곳으로 갑니다.</li>
+<li>반대로 다의어(한 단어의 여러 뜻)까지 쪼개면 노드가 지나치게 많아집니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>규칙: <strong>동음이의어 = 노드 분리, 다의어 = 한 노드 + 여러 정의.</strong> 사전이 이미 나눠 둔 어깨번호를 그대로 따릅니다.</li>
+<li>표준국어대사전을 '경전'으로 정했습니다. 정의 문장은 가공 없이 원문으로 저장합니다.</li>
+<li>동음이의를 저장 단계에서 버리지 않습니다. DB는 완전해야 하고, 화면에 보여 줄 때 문맥으로 거릅니다.</li>
+<li>영어도 대칭으로 다룹니다. WordNet의 synset(뜻 묶음)을 sense 단위로 보고, 품사가 맞는 대표 뜻만 씁니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>정·손·밥·사랑·행복 등 핵심 단어가 동음이의별로 나뉘어 들어갔습니다(한국어 노드 63개).</li>
+<li>한자 어원이 함께 저장되어 정(情)·정(正)처럼 구분해 보여 줄 수 있습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>지금은 표제어마다 대표 정의 1개만 있습니다. 모든 뜻을 받으려면 상세 조회(view.do)를 해결해야 합니다.</li>
+<li>높임말(밥→진지), 고유어↔한자어(생각–사고), 본말↔준말(마음–맘) 같은 한국어 고유 관계를 아직 연결하지 못했습니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-cross-lingual-embedding"><h2>Cross-lingual Embedding</h2><div class="report-prose"><h3>무엇인가</h3>
+<p>다국어 문장 인코더로 단어와 정의 문장을 벡터로 바꿉니다. 언어가 달라도 뜻이 가까우면 벡터가 가깝습니다. 코사인 유사도가 임계값을 넘는 쌍에 <code>sim</code>(의미 유사) 연결을 자동으로 만듭니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>사전은 언어 안의 관계(영어 유의어, 한국어 유의어)는 주지만, 한↔영을 잇는 연결은 거의 주지 않습니다.</li>
+<li>한↔영 번역을 손으로 다 잇는 것은 불가능합니다. 빈틈을 임베딩으로 채워야 합니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>처음에는 가볍고 빠른 정적 임베딩(model2vec)을 썼지만 한↔영 정렬이 약했습니다.</li>
+<li>다국어 문장 인코더 MiniLM(384차원)을 거쳐, 교차언어 정렬이 가장 강한 <strong>LaBSE</strong>(768차원)로 정했습니다.</li>
+<li>단어만 넣지 않고 "사랑. 어떤 사람이나 존재를 몹시 아끼고…"처럼 <strong>표제어 + 첫 정의</strong>를 함께 인코딩합니다. 표제어가 번역쌍 정렬의 닻이 되고, 정의가 동음이의를 가릅니다.</li>
+<li>45만 개를 전수 비교할 수 없어 <strong>FAISS 근사 최근접</strong>으로 노드마다 상위 8개를 찾습니다. 임계값은 정답·오답 쌍의 코사인을 재서 데이터로 정했습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>452,722개 노드 전부가 벡터를 가졌습니다.</li>
+<li>한↔영 번역 후보 4,246,624개, 부분 대응 485,872개, 한↔한 의미 유사 2,438,639개 연결이 생겼습니다.</li>
+<li>다만 이 '번역'은 사전 대역어가 아니라 노드마다 상위 8개 최근접을 코사인 0.45로 나눈 것입니다. 예컨대 eye의 후보에 '눈'이 없고 팔딱·찡긋이 들어 있습니다. 사전 대역어로 진짜 번역층을 따로 세우는 것이 다음 과제입니다.</li>
+<li>예: 사랑 → lover, love, loving, amorousness / 정(情) → 심기(心氣), 흥감, 소감, soul.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>'interest', 'greatness'처럼 뜻이 넓은 영어 단어가 번역 후보에 섞입니다. 우리말샘 비슷한말과 외부 번역을 정답으로 대조하는 검증 도구(<code>validate.py</code>)를 만들었고, 정밀도 측정이 남았습니다.</li>
+<li>자유 문장으로 의미 검색하려면 서버에 LaBSE 모델을 올려야 합니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-homonym-reconciliation"><h2>Homonym Reconciliation</h2><div class="report-prose"><h3>무엇인가</h3>
+<p>시드 데이터에서 만든 개념 단위 노드(<code>ko:정</code>)를, 사전에서 가져온 어깨번호 노드(<code>ko:정-1</code> ~ <code>ko:정-30</code>) 중 가장 잘 맞는 하나로 합치는 정합(reconciliation) 과정입니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>시드는 개념 단위로, 사전 import는 어깨번호 단위로 노드를 만들었습니다. 같은 '정(情)'이 두 곳에 흩어졌습니다.</li>
+<li>시드의 <code>ko:정</code>에는 affection·attachment·bond·warmth·loyalty 같은 영어 연결이 붙어 있습니다. 이것들을 사전 쪽으로 옮겨야 하나의 그래프가 됩니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>첫 버전(<code>reconcile.py</code>)은 영어 이웃 하나씩, 그 단어 벡터와 각 동음이의의 정의 문장 벡터를 비교해 가장 가까운 쪽으로 옮겼습니다. 이 방식은 loyalty처럼 뜻이 넓은 단어를 따로 판단하므로, 같은 개념에 붙어 있던 이웃들이 서로 다른 '정'으로 흩어질 수 있습니다.</li>
+<li><strong>노드 단위 집계</strong>로 바꿨습니다. <code>ko:정</code>의 번역·부분 대응 이웃 다섯 개를 묶어, 그룹 전체와 가장 잘 맞는 동음이의 하나를 고릅니다.</li>
+<li>affection·warmth처럼 강하게 맞는 이웃이 정-17(情)을 가리키면, 애매한 이웃도 함께 따라갑니다. 그런 다음 flat 노드의 모든 연결을 정-17로 옮깁니다.</li>
+<li>미리보기(<code>--dry</code>)로 결과를 먼저 확인하도록 했습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>정합 스크립트(<code>reconcile2.py</code>)를 완성했습니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>아직 DB에 적용하지 않아 <code>ko:정</code>이 따로 남아 있습니다. 적용한 뒤 교차 언어 연결이 맞는지 검증해야 합니다.</li>
+<li>임베딩 품질에 의존하므로, 전체 임베딩을 다시 만든 뒤에 돌리는 것이 순서입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-graph-spaced-repetition"><h2>Graph Spaced Repetition</h2><div class="report-prose"><h3>무엇인가</h3>
+<p>간격 반복(spaced repetition)을 단어 카드가 아니라 <strong>그래프의 연결</strong>에 적용하는 학습 모드입니다. 아직 구현 전이며, 노드에 <code>stability</code>(연결 강도)와 <code>seen</code> 필드만 준비해 두었습니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>단어장의 목표는 "정말 외워졌나"입니다. 탐험만으로는 기억이 남는지 알 수 없습니다.</li>
+<li>체류 시간을 좇는 순간 앱은 단어를 '배우라고'가 아니라 '더 머물라고' 띄우게 됩니다. 기준을 기억 강도로 둬야 합니다.</li>
+</ul>
+<h3>어떻게 할 것인가</h3>
+<ul>
+<li>Anki 계열의 FSRS 알고리즘을 재사용합니다.</li>
+<li>노드·엣지 강도가 시간에 따라 줄어들고, 임계값 아래로 내려가면 삭제하지 않고 복습 후보로 띄웁니다.</li>
+<li>다시 타고 지나가면 강도가 회복되고 다음 복습 간격이 늘어납니다.</li>
+<li>많이 지나간 경로는 가중치를 올리고 미리 계산해 둡니다. 개인화와 속도가 함께 좋아집니다(뇌의 헤브 학습과 같은 구조).</li>
+<li>토익·수능·항공우주 같은 장르 레이어를 두어, 장르마다 연결 가중치만 바꿔 끼웁니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>동음이의 정합과 전체 임베딩이 먼저 끝나야 연결 강도가 의미를 가집니다.</li>
+<li>단어장 사진에서 형광펜 친 단어를 이미지 분석(VLM)으로 추출하는 입력 경로와 함께 만들 계획입니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-child-tinylm"><h2>Child TinyGPT</h2><div class="report-prose"><h3>무엇인가</h3>
+<p>Child는 하이리의 한국어 정의 문장으로 바닥부터 학습한 작은 GPT입니다. 말머리를 주면 사전 정의처럼 이어 씁니다. 웹 탐험기의 Child 탭에서 바로 써 볼 수 있습니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>하이리는 의미 공간의 지도입니다(검색, 비생성). Child는 다음 토큰을 만드는 기계입니다. 둘은 방향이 반대입니다.</li>
+<li>장기 목표는 양방향 루프입니다. 하이리는 Child의 학습 자료와 검색층이 되고, Child는 정의·유의어·한↔영 다리 후보를 제안해 사전의 빈 곳을 메웁니다.</li>
+<li>먼저 텍스트가 토큰 → 마스크드 셀프어텐션 → 다음 토큰 예측으로 어떻게 도는지 손으로 체감하려고 0단계를 만들었습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>코퍼스: 하이리 한국어 정의 49,995문장(약 185만 글자, 113만 토큰). 원문은 줄바꿈과 공백만 정리하고 내용은 바꾸지 않습니다.</li>
+<li>토크나이저: EXAONE 3.5(vocab 102,400) — 한글이 깨지지 않는 BPE.</li>
+<li>모델: d_model 256, head 4, layer 4, block 128, 55.6M 파라미터. 문장 사이에 EOS를 넣어 경계를 배우게 했습니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>1 epoch에 loss 6.5 → 2.35. 다음 토큰 후보를 약 10개 안쪽으로 좁힌 수준입니다.</li>
+<li>흔한 단어(사랑, 민주주의)는 1토큰, 드문 단어(불가해하다)는 조각으로 나뉘는 것을 확인했습니다.</li>
+<li>CPU에서도 40토큰 생성에 1초 안쪽입니다.</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>35,300 step까지 학습하면 loss 0.33이지만 외운 정의를 짜깁기합니다(과적합).</li>
+<li>1단계는 작은 오픈웨이트 모델에 하이리를 RAG로 붙인 대화형 사서입니다.</li>
+<li>Child는 지금 읽기만 합니다. 관람 → 제안 → 첨가 → 수정의 권한 사다리를 측정 가능한 조건으로 올라갑니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-web-explorer"><h2>Web Word Explorer</h2><div class="report-prose"><figure class="report-figure"><img src="../media/401c22abdefa.jpg" alt="Web Word Explorer" loading="lazy"><figcaption>Web Word Explorer</figcaption></figure>
+<h3>무엇인가</h3>
+<p>하이리의 모든 기능을 브라우저에서 쓰는 웹 앱입니다. 단어 찾기, 정의와 예문, 종류별 이웃, 여러 홉 이웃망 그래프, 두 단어 사이 경로 찾기, 임베딩 의미 최근접, Child 이어 쓰기, 숲·은하·3D 은하 시각화를 제공합니다.</p>
+<h3>왜 필요했나</h3>
+<ul>
+<li>지금까지 하이리는 명령줄 스크립트로만 쓸 수 있었습니다.</li>
+<li>DB가 4.8GB, 벡터만 1.4GB라 무료 클라우드(DB 0.5GB, 메모리 512MB)에는 들어가지 않습니다.</li>
+</ul>
+<h3>어떻게 했나</h3>
+<ul>
+<li>팀 PC에서 FastAPI 서버를 띄우고 Cloudflare 빠른 터널로 공개 주소를 만듭니다. <code>start_web.bat</code> 하나로 서버 → 터널 → 포털 주소 등록까지 합니다.</li>
+<li>원본 DB는 SQLite <code>mode=ro</code>로만 엽니다. 단어 찾기는 기본 키(<code>ko:사랑-1</code>) 범위 조회라 인덱스를 새로 만들지 않고도 빠릅니다.</li>
+<li>45만 벡터는 처음 한 번 정규화해 캐시 파일로 뽑아 두고 메모리에서 행렬곱으로 최근접을 계산합니다(약 0.03초).</li>
+<li>경로 찾기는 양방향 BFS입니다. 한 단계마다 프런티어 전체를 한 번의 SQL로 조회해서 830만 연결에서도 수십 ms에 끝납니다.</li>
+<li>공개 주소로 열리므로 홉 수, 그래프 노드 수, Child 생성 길이에 상한을 두었고 Child는 한 번에 한 요청만 처리합니다.</li>
+</ul>
+<h3>결과</h3>
+<ul>
+<li>예: fast → 느린 (번역 1홉), 사랑 → love → hate → hatred (3홉), 사랑 → … → volcano (5홉, 1,080개 단어 탐색, 18ms).</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>팀 PC가 켜져 있을 때만 열립니다. 빠른 터널 주소는 켤 때마다 바뀝니다(포털에는 자동 반영).</li>
+<li>고정 주소가 필요하면 Cloudflare 계정의 이름 있는 터널로 바꿀 수 있습니다.</li>
+<li>자유 문장으로 의미 검색하려면 서버에 LaBSE 모델(약 1.8GB)을 올려야 합니다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="demos"><h2>결과물과 데모</h2><article><h3>단어망 은하수</h3><figure class="report-figure"><img src="../media/55471adb3730.jpg" alt="단어망 은하수" loading="lazy"><figcaption>단어망 은하수</figcaption></figure>
+<p>WordNet 그래프에서 `happy` 둘레 1만 5천 단어와 4만 6천 개 연결을 별자리처럼 펼친 인터랙티브 지도입니다. 초록은 영어, 노랑은 한국어이고, 밝을수록 연결이 많은 허브 단어입니다.</p></article><article><h3>단어망 숲</h3><figure class="report-figure"><img src="../media/421f85467178.jpg" alt="단어망 숲" loading="lazy"><figcaption>단어망 숲</figcaption></figure>
+<p>실제 그래프에서 뽑은 이웃망 두 개를 나란히 보여 줍니다. `happy` 둘레의 영어 의미숲(유의·반의·상하위·파생)과, &#x27;정&#x27;이 표준국어대사전 어깨번호에 따라 30개 동음이의(情·丁·井·正 …)로 갈라지는 별자리입니다. 노드 87개, 연결 93개.</p></article><article><h3>단어 탐험기</h3><figure class="report-figure"><img src="../media/401c22abdefa.jpg" alt="단어 탐험기" loading="lazy"><figcaption>단어 탐험기</figcaption></figure>
+<p>하이리 전체(45만 단어 · 830만 연결 · 768차원 임베딩)를 브라우저에서 씁니다. 단어 찾기, 정의와 예문, 종류별 이웃, 여러 홉 이웃망 그래프, 두 단어 사이 경로 찾기, 임베딩 의미 최근접, Child(작은 언어모델) 이어 쓰기,...</p></article></section>
+<section class="report-section" id="records"><h2>개발 기록 · 문제 해결</h2><details class="report-record"><summary><time>2026.10.30</time>진행 · Child 흐름 라벨 분류표 v1과 첫 표본 데이터셋</summary><div class="report-prose"><p>PDTB 3.0 기반 방향 있는 담화 관계 16개로 문장층 흐름을 분류 — 다절 정의 23개 수작업 라벨</p></div></details>
+<details class="report-record"><summary><time>2026.10.26</time>진행 · 우리말샘 &#x27;-0&#x27; 묶음을 동음이의어별 노드로 분리</summary><div class="report-prose"><p>어깨번호 없이 섞인 묶음 1.8만 개를 group_code로 나눠 새 노드 29,089개 — 벡터·연결 보충은 다음 단계</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>마일스톤 · 웹 단어 탐험기 공개</summary><div class="report-prose"><p>4.8GB 그래프와 Child를 팀 PC 서버에서 띄워 브라우저로 씁니다. 단어 찾기, 이웃망, 경로 찾기, 의미...</p></div></details>
+<details class="report-record"><summary><time>2026.10.18</time>결정 · 하이리와 Child는 별개, Child는 읽기만</summary><div class="report-prose"><p>Child는 사전을 고치지 않습니다. 관람 → 제안 → 첨가 → 수정의 권한 사다리를 측정 가능한 조건으로 하나씩 올라갑니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.18</time>문제 해결 · Child가 정의를 외워 짜깁기함</summary><div class="report-prose"><p>"사랑" → "사랑하고 조심하여 고통. …"처럼, 문법은 그럴듯하지만 뜻이 맞지 않는 정의 조각이 나왔습니다.</p>
+<p>바닥부터 모델을 키우는 대신, 1단계로 작은 오픈웨이트 모델에 하이리를 검색층(RAG)으로 붙이는 방향을 정했습니다. 진행 중입니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.18</time>마일스톤 · Child 0단계: 하이리 정의로 바닥부터 작은 GPT 학습</summary><div class="report-prose"><p>하이리 한국어 정의 5만 문장(113만 토큰)으로 55.6M 파라미터 GPT를 학습했습니다. loss가 6.5에서...</p></div></details>
+<details class="report-record"><summary><time>2026.10.13</time>진행 · 단어 은하·3D 은하 시각화</summary><div class="report-prose"><p>그래프 일부를 별자리처럼 펼친 2D 지도와, 임베딩을 3D로 투영한 점구름(Three.js)을 만들었습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.11</time>마일스톤 · FAISS로 830만 연결: 한↔영 번역 후보와 의미 유사</summary><div class="report-prose"><p>45만 벡터에서 근사 최근접을 찾아 한↔한 의미 유사 244만, 한↔영 번역 후보 425만, 부분 대응 49만 개 연결을 만들었습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.11</time>결정 · 노드 임베딩은 LaBSE로, &#x27;표제어 + 정의&#x27;를 한 문장으로</summary><div class="report-prose"><p>단어만 넣으면 동음이의어가 같은 벡터가 됩니다. &quot;사랑. 어떤 사람이나 존재를 몹시 아끼고…&quot;처럼 표제어와 첫 정의를...</p></div></details>
+<details class="report-record"><summary><time>2026.10.10</time>문제 해결 · 우리말샘 검색 API의 1,000건 상한</summary><div class="report-prose"><p>첫 음절(가, 나, 다 …)로 우리말샘을 훑으면 '사'처럼 단어가 많은 음절은 1,000건 뒤가 잘려 들어오지 않았습니다.</p>
+<p>첫 음절 버킷의 총 건수가 1,000을 넘으면 단어 길이(음절 수 1, 2, 3 …)로 다시 나눠, 조각마다 1,000건 아래로 떨어뜨려 끝까지 받았습니다. 재개 가능하고 중복이 생기지 않게(멱등) 만들었습니다. 그 결과 한국어 단어가 30만 개로 늘었습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.10</time>마일스톤 · WordNet 전체 import: 14.9만 단어, 75만 연결</summary><div class="report-prose"><p>시드 범위를 넘어 WordNet 전체를 넣었습니다. 영어 148,730단어, 정의 116,775개, 예문...</p></div></details>
+<details class="report-record"><summary><time>2026.10.09</time>문제 해결 · 시드의 &#x27;정&#x27;이 어느 동음이의어인지 모름</summary><div class="report-prose"><p>시드로 만든 한국어 노드(<code>ko:정</code>)와 사전에서 가져온 동음이의 노드(<code>ko:정-17</code> 등)가 따로 존재해, 같은 개념이 두 곳에 흩어졌습니다.</p>
+<p>노드 단위로 집계합니다. <code>ko:정</code>에 붙은 영어 번역·부분 대응 이웃 전체의 유사도를 합산해 가장 잘 맞는 동음이의 하나(정-17 情)를 고르고, 모든 엣지를 그쪽으로 옮깁니다. 강한 매치가 애매한 이웃을 끌고 갑니다. 미리보기(<code>--dry</code>) 모드를 두었고, DB 적용과 검증이 남았습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.09</time>문제 해결 · 정적 임베딩의 한↔영 정렬이 약함</summary><div class="report-prose"><p>한↔영 교차 연결을 자동으로 만들려 했지만, 정적 임베딩의 유사도로는 뜻이 맞는 한국어·영어 쌍이 충분히 가까워지지 않았습니다.</p>
+<p>sentence-transformers의 다국어 MiniLM(384차원)으로 바꾸고, 무거운 대안으로 LaBSE를 옵션으로 두었습니다. 코사인 분포가 달라 유사 연결 임계값을 0.60에서 0.45로 낮췄습니다. 같은 글자의 동음이의끼리는 유사 연결에서 뺍니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.09</time>진행 · 문장 속 단어 연결: 영어 spaCy, 한국어 Kiwi</summary><div class="report-prose"><p>정의와 예문을 형태소 단위로 나눠, 문장 속 내용어를 이미 있는 단어 노드와 연결했습니다. 문장에서 다른 단어로...</p></div></details>
+<details class="report-record"><summary><time>2026.10.09</time>문제 해결 · WordNet 뜻(sense) 폭발</summary><div class="report-prose"><p>시드 단어의 관계를 WordNet에서 가져오자, 쓰임이 드문 뜻까지 모두 연결되어 탐험할 때 관련 없는 단어가 대거 섞였습니다.</p>
+<p>품사가 맞는 대표 뜻만 쓰고(단어당 최대 2개), 관계 종류별 대상 수를 6개로 제한했습니다(<code>MAX_PER_REL</code>). 영어 synset은 한국어 어깨번호와 대칭인 'sense 단위'로 보기로 했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.09</time>진행 · 표준국어대사전 import: 동음이의 분리와 한자 어원</summary><div class="report-prose"><p>표준국어대사전 오픈API로 한국어 단어를 가져와 어깨번호별 노드, 품사, 한자 어원, 대표 정의를 저장했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.09</time>결정 · 표준국어대사전을 기준으로, 동음이의어는 별개 노드</summary><div class="report-prose"><p>한국어 동음이의어는 사전의 어깨번호대로 다른 노드로 나누고(정-1, 정-6 …), 다의어는 한 노드 안의 여러 정의로 둡니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.09</time>문제 해결 · 작업 환경에서 사전·모델 다운로드 차단</summary><div class="report-prose"><p>WordNet 데이터, 우리말샘 API, model2vec 임베딩 모델을 받으려 하면 모두 403 오류가 났습니다. 실데이터를 하나도 넣을 수 없었습니다.</p>
+<p>코어 그래프는 시드 데이터로 먼저 완성해 검증했습니다. 수집 스크립트는 준비만 해 두고, 개인 PC의 conda 환경(<code>hry</code>)에서 실행하는 방식으로 나눴습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.09</time>진행 · 그래프 코어 프로토타입 v0.1</summary><div class="report-prose"><p>SQLite 한 파일에 노드·엣지·문장을 저장하고, 여러 홉 타고 넘어가기(BFS)와 언어를 가로지르는 경로 탐색을 구현했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.09</time>결정 · 의미는 연결 구조 자체로: 단어망 + 문장망 2층 구조</summary><div class="report-prose"><p>뜻을 단어 옆에 따로 적지 않고 연결에서 드러나게 합니다. 1층은 단어망, 2층은 정의·예문 문장망입니다.</p></div></details>
+<details class="report-record"><summary><time>2026.10.09</time>마일스톤 · 신경망 단어장 구상</summary><div class="report-prose"><p>단어를 유의어·반의어·한↔영 번역으로 연결해, 한 단어에서 타고 넘어가며 외우는 단어장을 기획했습니다.</p></div></details>
+</section>
+<footer class="report-source">자료: Project Hub 공개 기술 문서 및 프로젝트 기록.</footer></main></div></body></html>

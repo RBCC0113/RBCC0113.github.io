@@ -20,35 +20,42 @@ const projects = [
   },
   {
     slug: "ravenx", title: "RavenX", category: "항공기 설계",
+    report: "./projects/ravenx/",
     image: "./assets/ravenx.jpg",
     summary: "항공기 형상과 발사·착륙 장치를 설계하고 비행 시뮬레이션으로 운용 조건을 검토한 프로젝트.",
     process: "OpenVSP로 기체 형상을 검토하고, PX4와 ArduPilot 시뮬레이션 기록에서 접근 경로와 착륙 조건을 비교했습니다."
   },
   {
     slug: "hopping-drone", title: "Hoped", category: "비행 제어·시뮬레이션",
+    report: "./projects/hopping-drone/",
     image: "./assets/hoped.jpg",
     summary: "도약하는 드론의 비행과 제어를 시뮬레이션으로 탐구하는 프로젝트."
   },
   {
     slug: "mother-goose", title: "MotherGoose · AI Top Gun", category: "비행 제어·시뮬레이션",
+    report: "./projects/mother-goose/",
     image: "./assets/mother-goose-ai.jpg",
     summary: "비행 시뮬레이터에서 강화학습 기반 AI 조종과 편대 비행을 탐구한 프로젝트."
   },
   {
     slug: "rotating-deto", title: "Rotating Detonation Engine", category: "추진 연구",
+    report: "./projects/rotating-deto/",
     image: "./assets/rotating-deto.jpg",
     summary: "회전폭굉 엔진의 작동 원리와 관련 문헌을 조사하고 설계 검토 도구를 정리한 프로젝트."
   },
   {
     slug: "venom", title: "Venom", category: "기구 설계",
+    report: "./projects/venom/",
     summary: "사용자의 움직임을 보조하는 착용형 시스템과 인간·AI 인터페이스를 탐색한 개념 설계."
   },
   {
     slug: "project-hub", title: "Project Hub", category: "웹 도구",
+    report: "./projects/project-hub/",
     summary: "팀 프로젝트의 진행 상황, 문제 해결 기록, 데모를 한곳에 모은 웹사이트."
   },
   {
     slug: "highrey", title: "Highrey", category: "웹 도구",
+    report: "./projects/highrey/",
     image: "./assets/highrey.jpg",
     summary: "단어 사이의 연결을 그래프로 탐색하는 웹 도구."
   }

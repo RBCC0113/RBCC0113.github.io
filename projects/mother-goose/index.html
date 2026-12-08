@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Mother Goose(MG)는 비행 시뮬레이터 안에서 F-16 전투기를 조종하는 AI입니다. 2026 AI Pilot Top Gun Challenge 경진대회를 위해 시작했습니다. 상대 기체와 1대1로 근접 공중전(dogfight)을 벌여 이기는 것이 목표입니다."><title>MotherGoose · AI Top Gun · Engineering Project Hub</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../bwb/bwb.css"><link rel="stylesheet" href="../report.css"><script src="../../bwb/report-enhancements.js" defer></script></head>
+<body><header class="site-header"><nav class="shell nav" aria-label="주 메뉴"><a class="brand" href="../../">RBCC<span>0113</span></a><a href="../../#work">전체 프로젝트</a></nav></header>
+
+<div class="shell report-layout"><aside class="report-nav"><nav aria-label="기술보고서 목차"><strong>목차</strong><a href="#overview">프로젝트 개요</a><a href="#tracks">설계·연구 갈래</a><a href="#technical">핵심 기술</a><a href="#tech-single-sac-continuous-policy">SAC Flight Policy</a><a href="#tech-ground-collision-reward">Reward Design</a><a href="#tech-packet-only-observation">Observation Design</a><a href="#tech-curriculum-learning-stages">Curriculum Learning</a><a href="#tech-block-aware-phi-calibration">Reward Calibration</a><a href="#tech-parallel-training-safety">Parallel Training</a><a href="#demos">결과물과 데모</a><a href="#records">개발 기록 · 문제 해결</a></nav></aside><main class="report-content"><header class="report-hero"><p class="label">비행 제어·시뮬레이션</p><h1>MotherGoose · AI Top Gun</h1><p>Mother Goose(MG)는 비행 시뮬레이터 안에서 F-16 전투기를 조종하는 AI입니다. 2026 AI Pilot Top Gun Challenge 경진대회를 위해 시작했습니다. 상대 기체와 1대1로 근접 공중전(dogfight)을 벌여 이기는 것이 목표입니다.</p><img class="report-cover" src="../../assets/mother-goose-ai.jpg" alt="MotherGoose · AI Top Gun 대표 이미지"></header>
+<section class="report-section" id="overview"><h2>프로젝트 개요</h2><div class="report-prose"><p>Mother Goose(MG)는 비행 시뮬레이터 안에서 F-16 전투기를 조종하는 AI입니다. 2026 AI Pilot Top Gun Challenge 경진대회를 위해 시작했습니다. 상대 기체와 1대1로 근접 공중전(dogfight)을 벌여 이기는 것이 목표입니다.</p>
+<p>AI는 매 순간 조종간 4축을 직접 움직입니다. 처음에는 '하이 요요' 같은 기동을 블록으로 정해 고르는 방식을 구상했습니다. 하지만 기동을 고르는 단계에서 전환 지연이 생긴다는 점을 확인했습니다. 그래서 하나의 신경망이 연속으로 조종하고, 기동은 결과로 '창발'되도록 설계를 바꿨습니다.</p>
+<p>학습은 쉬운 단계부터 어려운 단계로 진행합니다. 먼저 추락하지 않고 비행하는 법을 배웁니다. 그다음 정지 표적 추격, 움직이는 표적, 규칙 기반 상대(BT)와의 교전 순서로 난이도를 올립니다.</p>
+<p>가장 큰 벽은 보상 설계였습니다. 초기 학습에서 AI는 모든 판에서 추락했습니다. 지면 충돌 위험을 미리 알려주는 보상을 넣고, 페널티 폭주를 상한으로 막으며 문제를 풀어 갔습니다.</p>
+<p>대회 실전에서는 기체의 위치·자세·속도만 주어집니다. 그래서 AI가 보는 관측값 40개를 모두 이 정보만으로 계산하도록 맞췄습니다. 학습 때와 실전 때 보는 세상이 같아야 하기 때문입니다.</p>
+</div><dl class="report-meta"><div><dt>상태</dt><dd>진행 중</dd></div><div><dt>목표</dt><dd>2026 AI Pilot Top Gun Challenge에서 F-16 1대1 근접 공중전을 수행하는 강화학습 정책을 만듭니다. 규칙 기반 상대(BT)를 넘어 강한 상대 일반에 강건한 조종사를 목표로 합니다.</dd></div><div><dt>최근 업데이트</dt><dd>2026.10.31</dd></div><div><dt>기술</dt><dd>Python · SAC(Soft Actor-Critic) · RLlib(Ray) · JSBSim · DogFightEnv · BehaviorTree.CPP · PBRS 보상 설계 · 커리큘럼 학습</dd></div></dl></section>
+<section class="report-section" id="tracks"><h2>설계·연구 갈래</h2><ul><li><strong>1:1 공중전(BFM)</strong> — 단일기 근접 공중전 AI — 행동트리 MG-One·강화학습·G-LOC 자동 회복</li><li><strong>편대 비행</strong> — 2v1 협동 편대 — 리더+윙맨 vs 1기</li></ul></section>
+<section class="report-section" id="technical"><h2>핵심 기술</h2><ul class="report-tags"><li><a href="#tech-single-sac-continuous-policy">SAC Flight Policy</a></li><li><a href="#tech-ground-collision-reward">Reward Design</a></li><li><a href="#tech-packet-only-observation">Observation Design</a></li><li><a href="#tech-curriculum-learning-stages">Curriculum Learning</a></li><li><a href="#tech-block-aware-phi-calibration">Reward Calibration</a></li><li><a href="#tech-parallel-training-safety">Parallel Training</a></li></ul></section>
+<section class="report-section" id="tech-single-sac-continuous-policy"><h2>SAC Flight Policy</h2><div class="report-prose"><h2>무엇인가</h2>
+<p>신경망 하나(SAC)가 매 틱 4축 스틱 <code>[roll, pitch, rudder, throttle] ∈ [−1, 1]</code>을 바로 낸다. 별도 기동 네트워크나 실행 중에 기동을 고르는 선택기는 없다.</p>
+<h2>왜 이렇게 했나</h2>
+<ul>
+<li>DARPA AlphaDogfight에서 계층형 설계가 연속제어 정책에 진 유력한 원인이 <strong>고수준 선택기의 전환 지연</strong>이었다.</li>
+<li>그래서 계층(커리큘럼, 보조 헤드, 적 의도 latent)은 <strong>학습 때만</strong> 쓰고 추론에는 남기지 않았다(2026-06-29 결정).</li>
+<li>밖에서 보면 high yo-yo처럼 보여도 정책 안에 그런 스위치는 없다. 기동은 정책의 선택지가 아니라 관찰자가 붙이는 이름이다.</li>
+</ul>
+<h2>구조</h2>
+<ul>
+<li>trunk MLP 256→256</li>
+<li>보조 헤드(PDR 라벨)와 적 의도 latent <code>z_opp[16]</code>: 적의 미래를 맞추게 해서 적 동역학을 압축한다.</li>
+<li>actor는 tanh-Gaussian 4축, critic은 분리 인코더를 쓰는 twin critic.</li>
+<li>학습은 RLlib SAC, JSBSim 헤드리스 병렬. 정책 주기는 10 Hz(step_ratio 6)로 학습과 제출을 맞춘다.</li>
+</ul>
+<h2>배운 것</h2>
+<ul>
+<li>경험량이 모자라면 아예 비행을 못 배운다. iter당 약 100 step에서 2000 step으로, replay 500k로 늘리고 단계 사이에 이어받게 했다.</li>
+<li><code>--resume</code>으로 다시 시작하면 critic이 옛 분포의 Q를 복원하고 replay가 비어 성능이 영구히 무너졌다. 다시 시작할 때는 actor만 이어받는다(<code>--init-bundle</code>).</li>
+<li>순수 RL은 BT와 처음 붙는 커리큘럼 3단계까지 갔다. 그 뒤에는 검증된 BT를 앞에 두고 RL이 보정하는 하이브리드로 옮겼다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-ground-collision-reward"><h2>Reward Design</h2><div class="report-prose"><h2>무엇인가</h2>
+<p>학습 AI가 지면(하한 고도 1,000 ft = 304.8 m)에 부딪히지 않게 하는 보상과 판정 규칙 묶음이다.</p>
+<h2>보상 층</h2>
+<ul>
+<li>환경층: 승 +100 / 패 −100 / <strong>추락 −100</strong>, 데미지 ±60, 무승부는 점수차로 채점.</li>
+<li>추락 판정: 아군 고도가 하한 아래로 가거나 FDM 발산(NaN)이면 crash다. 적이 떨어진 경우는 아군 추락이 아니라 무승부로 채점한다.</li>
+</ul>
+<h2>고친 것</h2>
+<ul>
+<li><strong>추락 고도 오기:</strong> 300 m(약 984 ft)로 들어가 있던 하한을 304.8 m로 통일했다.</li>
+<li><strong>FDM 발산 우회:</strong> 발산 때 보상 0을 바로 돌려주던 경로를 없애고 −100으로 통일했다. PBRS 경계 상태도 같이 리셋한다.</li>
+<li><strong>'매 판 추락'의 진짜 원인:</strong> 보상이 아니라 경험량 부족이었다. 경험량을 늘리자 −100 추락에 고착되던 현상이 풀렸다.</li>
+</ul>
+<h2>저고도 판단을 가르치는 장치</h2>
+<ul>
+<li><strong>비대칭 하한(트랩존):</strong> 1단계와 5단계에서만 적 750 ft, 아군 1,000 ft로 둔다. 적을 따라 더 내려가면 아군만 추락한다는 걸 배운다.</li>
+<li><strong>도망 페널티 −120:</strong> 교전에 한 번도 붙지 않고(고도 1,200 ft 이하이면서 표적 1,500 m 안) 무승부로 끝나면 추락보다 더 나쁘게 친다. 죽더라도 붙어 보는 게 도망보다 낫다.</li>
+</ul>
+<h2>함께 쓰는 규칙 층</h2>
+<p>학습 보상과 따로, BT 맨 위의 DECK FLOOR(DeckTTI)가 <strong>지면까지 남은 시간</strong>(고도/강하율 &lt; 8 s)으로 마지막 순간에 기수를 든다. 강하율은 순간 수직속도로 계산한다. 고도 차이를 시간 미분하면 action-repeat 때문에 5.87배 부풀려졌다.</p>
+</div></section>
+<section class="report-section" id="tech-packet-only-observation"><h2>Observation Design</h2><div class="report-prose"><h2>무엇인가</h2>
+<p>대회 서버는 기체당 <strong>9필드(위치 3, 자세 3, 동체 속도 3)</strong> 만 보낸다. MG 관측 40차원(obs40)은 전부 이 9필드에서 유도한다. 학습 입력과 실전 추론 입력이 같아야 하기 때문이다.</p>
+<h2>구성(40D)</h2>
+<p>자기 상태(0–6) · 상대 기하(7–15) · 표적 속도(16–18) · 적 자세(19–22) · 전술/WEZ(23–28) · 에너지/시간(29–32) · phase(33) · φ_e(34–35) · 변화율(36–39).</p>
+<ul>
+<li>전부 [−1, 1]로 맞추고 각도는 sin/cos로 넣는다.</li>
+<li>변화율은 병렬 환경마다 따로 계산한다.</li>
+<li>HEALTH, G, 고도, 속도계, 시간, 각속도처럼 패킷에 없는 값은 <strong>추론에 쓰지 않는다.</strong> 보상 계산에만 학습 때 전체 상태를 쓴다.</li>
+</ul>
+<h2>감사에서 나온 것(2026-10-25)</h2>
+<ul>
+<li>관측 코드가 4버전으로 갈라져 있었다.</li>
+<li>"KCAS"라는 이름의 속도가 실제로는 TAS였다.</li>
+<li><code>wez_threat</code>는 914 m 밖에서 항상 0이었다. 예선 패인으로 지목됐지만 계산 버그가 아니라 정의 문제였다.</li>
+<li>관측 모듈을 지정하지 않으면 16/14차원 기본 관측으로 조용히 떨어지던 경로가 있었다. 모든 진입점의 기본값을 40D로 바꿨다.</li>
+</ul>
+<h2>교훈</h2>
+<p>"입력이 조용히 틀리는" 문제가 가장 비쌌다. 죽은 feature는 학습 전에 감사해야 한다.</p>
+</div></section>
+<section class="report-section" id="tech-curriculum-learning-stages"><h2>Curriculum Learning</h2><div class="report-prose"><h2>무엇인가</h2>
+<p>상대 난이도와 보상 성형 비중을 같이 움직이는 9단계 커리큘럼이다. 성형 비중 <code>w_shape</code>를 1.0(0–2단계) → 0.1(3–5) → 0(6–8)으로 줄여, 모방에서 탐색으로 넘어가며 성형 없이 자립하게 한다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>상대</th>
+<th>w_shape</th>
+<th>진급 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 survive_basic</td>
+<td>autopilot</td>
+<td>1.0</td>
+<td>crash ≤ 0.05</td>
+</tr>
+<tr>
+<td>1 dive_recover</td>
+<td>loiter(급강하)</td>
+<td>1.0</td>
+<td>min_dist ≤ 2000, crash ≤ 0.05</td>
+</tr>
+<tr>
+<td>2 chase_loiter</td>
+<td>loiter</td>
+<td>1.0</td>
+<td>WEZ 체류 ≥ 50 step</td>
+</tr>
+<tr>
+<td>3 bt_intro</td>
+<td>BT</td>
+<td>0.1</td>
+<td>win ≥ 0.30, crash ≤ 0.10</td>
+</tr>
+<tr>
+<td>4 bt_diverse</td>
+<td>BT</td>
+<td>0.1</td>
+<td>win ≥ 0.55</td>
+</tr>
+<tr>
+<td>5 low_alt_combat</td>
+<td>BT</td>
+<td>0.1</td>
+<td>win ≥ 0.50</td>
+</tr>
+<tr>
+<td>6 head_on_merge</td>
+<td>two_circle</td>
+<td>0.05</td>
+<td>win ≥ 0.45</td>
+</tr>
+<tr>
+<td>7 strong_bt_late</td>
+<td>SaS → AGG</td>
+<td>0.02</td>
+<td>win ≥ 0.55</td>
+</tr>
+<tr>
+<td>8 full_integration</td>
+<td>AGG 고정</td>
+<td>0.0</td>
+<td>win ≥ 0.65</td>
+</tr>
+</tbody>
+</table>
+<h2>설계 원칙</h2>
+<ul>
+<li>진급은 순수 지표만 쓴다. reward_mean은 쓰지 않는다(반짝 진급 방지).</li>
+<li>지난 단계 시나리오를 일정 비율 계속 섞어 catastrophic forgetting을 막는다.</li>
+<li>7단계는 SaS로 시작해 최근 200 iter 승률 0.55를 넘으면 AGG로 바꾼다.</li>
+</ul>
+<h2>실제로 간 곳</h2>
+<ul>
+<li>0–2단계는 닫혔다(2단계 진급 승률 0.911).</li>
+<li>3단계(BT 첫 교전)까지 들어갔다. 670 iter에 WEZ 60 step 체류와 첫 근접 격추가 나왔지만 승률 0.30에는 못 미쳤다.</li>
+</ul>
+<h2>막혔던 문제</h2>
+<p>"커리큘럼이 가끔 시작되지 않음"의 원인은 경험량 부족이었다. 끝까지 간 에피소드가 없어 crash_rate가 계산되지 않았고(<code>n/a</code>), 진급 판정이 평가 불능이 됐다. iter당 step 수와 replay를 늘려 해결했다.</p>
+</div></section>
+<section class="report-section" id="tech-block-aware-phi-calibration"><h2>Reward Calibration</h2><div class="report-prose"><h2>무엇인가</h2>
+<p>퍼텐셜 기반 보상 성형(PBRS) <code>F = w_shape·(Φ' − Φ)</code>의 Φ를 <strong>기동 블록마다 따로 정규화</strong>하는 방법이다(2026-07-11 확정). Φ 차이로 주는 보상은 최적 정책을 바꾸지 않는다(Ng et al., 1999).</p>
+<h2>Φ의 4항</h2>
+<p>ATA(조준 오차) · 거리 · 에너지 · 방어 각도. 각 항을 0 중심으로 맞추고 ±1.5로 자른다.</p>
+<h2>왜 블록별인가</h2>
+<p>같은 거리·각도라도 접근 중인지, 에너지를 버리는 중인지, 회복 중인지에 따라 분포가 크게 다르다. 그래서 <code>teacher_bt</code>가 상태를 7개 블록(steady_approach, energy_bleed, merge_pursuit, pure_pursuit, advanced_pursuit, max_rate_defensive, recovery)으로 나누고, 블록마다 평균 μ와 표준편차 σ로 재정규화한다: <code>Φ_term = w_block·(raw − μ_block)</code>.</p>
+<h2>보정 데이터</h2>
+<ul>
+<li>BT 대 BT 40판(65,220 step)에서 교전 6블록, 저고도 시작 자료에서 recovery 블록(1,973 step)을 뽑았다. 합계 67,193 step.</li>
+<li>끝 3 step과 |ATA| &gt; 178° 정면 상황은 뺐다.</li>
+<li><code>phi_calibration.json</code>은 학습 시작 때 한 번 고정하고 그 뒤에는 다시 보정하지 않는다.</li>
+<li>클립 1.5는 실측으로 정했다. 일반 step의 |F| 최대값은 1.48이고, 블록이 바뀌는 순간(0.77 %)만 최대 3.41까지 튀었다. 1.5로 자르면 성형 신호는 거의 잃지 않고 블록 전환 때의 튐만 잘린다.</li>
+</ul>
+<h2>주의할 점</h2>
+<ul>
+<li>recovery 블록은 대칭 저고도 시작이라 분산이 눌려 가중치가 커졌다(에너지 9.4, 거리 3.2). 비대칭 시작 자료로 다시 모아야 한다.</li>
+<li>정책이 BT에서 멀어지면 고정한 μ/σ가 낡는다.</li>
+<li>블록 판정 모듈을 못 불러오면 전역 계수로 조용히 떨어진다. 작동하는 척하며 적용되지 않을 수 있다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-parallel-training-safety"><h2>Parallel Training</h2><div class="report-prose"><h2>무엇인가</h2>
+<p>여러 학습 러너를 동시에 돌릴 때 러너끼리 상태가 섞이지 않게 하는 장치다(v3.3, 2026-07-13 실검증).</p>
+<h2>문제</h2>
+<ul>
+<li>보상이 직전 Φ와 EMA 통계를 환경별로 들고 있는데, 처음에는 환경 식별자(worker/vector index)가 보상 함수까지 전달되지 않았다.</li>
+<li>그래서 격리가 <strong>조용히 아무 일도 안 하고</strong> 있었다. 병렬로 돌리면 러너들의 상태가 섞일 수 있었다.</li>
+</ul>
+<h2>고친 것</h2>
+<ul>
+<li>환경이 worker_index와 vector_index를 관측·보상 설정에 넣어 준다. 이 env_key로 환경별 상태를 나눈다.</li>
+<li>러너 사이 μ EMA 합의(consensus): 여러 러너가 같은 블록을 보면 μ를 합쳐 다시 나눠 준다.</li>
+<li>EMA 저장 파일이 조용히 실패하던 원인(<code>import json</code>이 함수 안에만 있었음)을 고쳤다.</li>
+<li>GPU는 <code>--num-gpus</code>로 켜고, CUDA가 없으면 CPU로 폴백한다. 노트북은 러너 2·CPU, 데스크톱은 러너 6·GPU로 돌린다.</li>
+</ul>
+<h2>검증</h2>
+<p>러너 2 × 환경 2로 dry-run했다.</p>
+<ul>
+<li>격리: worker_index 1, 2가 보상까지 도달했다(폴백 값이 아님).</li>
+<li>합의: "2/3 runners → consensus steady_approach"가 실제로 떴다.</li>
+<li>크래시 없이 종료(exit 0).</li>
+</ul>
+<h2>남은 것</h2>
+<ul>
+<li>같은 프로세스 안의 벡터 환경(num_envs_per_env_runner &gt; 1) 분리는 확인하지 못했다. 그래서 그 값은 1로 둔다.</li>
+<li>다시 시작할 때 EMA를 정확히 복원하는 기능은 없다. 느린 EMA라 다시 수렴하는 것으로 충분하다고 봤다.</li>
+</ul>
+</div></section>
+<section class="report-section" id="demos"><h2>결과물과 데모</h2><article><h3>MG-One BT 검증 파이프라인</h3><p>행동트리 후보를 두 단계로 검증한다.
+
+1. **JSBSim 스크리닝** — `_mg1_screen.py` / `_mg1_judge.py`로 상대 5종 × 20판을 사전 기준으로 점검.
+2. **Unreal 검증** —...</p></article></section>
+<section class="report-section" id="records"><h2>개발 기록 · 문제 해결</h2><details class="report-record"><summary><time>2026.10.31</time>결정 · 윙맨 차폐 C9 — 가림 모델을 넣어도 리더를 못 구함, 몸으로 막는 차폐 접기</summary><div class="report-prose"><p>하네스에 가림이 없던 것을 찾아 넣었지만 리더 격추 불변. 선점은 리더 악화. 다음 후보는 2v1 샌드위치(C10)</p></div></details>
+<details class="report-record"><summary><time>2026.10.30</time>진행 · 윙맨 차폐 C8 — 격추 모델 버그 수정, 고친 뒤에도 차폐가 리더를 못 지킴</summary><div class="report-prose"><p>기총 사거리 2500→1200 m 수정. 새 위협 기하(1700 m)에서 리더 격추율은 윙맨 유무와 무관하게 같음 —...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>문제 해결 · 윙맨 차폐 C7 — 차폐기가 먼저 격추, 격추 모델·시험 여유부터 확인</summary><div class="report-prose"><p>윙맨 생존 프레임 기준 건레인지 차폐율 0 %, 리더 격추 변화 없음</p>
+<p>C8·C9로 원인 확인(격추 모델 버그, 가림 모델 부재). 가림을 넣어도 경보 뒤 LOS가 약 10° 돌아 윙맨이 3° 창에 못 듦 → 몸으로 막는 차폐는 접고 2v1 샌드위치(C10) 검토 중(e/270)</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · GCAS v1.1 바닥 안전 포락 측정 (20판)</summary><div class="report-prose"><p>강하각·뱅크·고도별로 GCAS가 바닥을 지키는 최저 시작 고도를 쟀다. 운용 한계 750–1050 m</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · 규칙 기반 윙맨 차폐 관문 실패 → RL 기준선 확정 (C4–C6)</summary><div class="report-prose"><p>윙맨 규칙 v1·3D 수직 유도·리더 차폐 모드까지 넣어도 건레인지 차폐율 0 %. (10-29 갱신: Venom...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>문제 해결 · 2v1 윙맨 차폐 — 유도 고쳐 각도는 맞췄지만 &#x27;사이&#x27;에 못 들어감</summary><div class="report-prose"><p>리더 G-LOC 때 윙맨 차폐 유지율이 0 %에 가까움(목표 70 %).</p>
+<p>규칙 기반 C4–C7 모두 관문 미통과. RL은 보류하고 C8(격추 모델·시험 여유 확인)을 먼저 함 — 기록 e/222와 새 문제 기록 참고</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · Code Red v1.1 — 저고도 급강하 40판에서 지면 회피 검증 (Venom 공동)</summary><div class="report-prose"><p>GCAS 문턱을 605 m로 올린 v1.1: 급강하 30판·얕은 강하 10판에서 바닥 관통 0, 오발 0, 고도...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · Code Red v1.0 동결 — G-LOC 자동 회복 층 확정 (Venom 공동)</summary><div class="report-prose"><p>단일 기체용 G-LOC 자동 회복 오버라이드 확정. 고도 하한 관통 0, 무능력 시간 약 절반. 조종 반환 순간 급당김...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · 역할 배정층 가동 — 리더 G-LOC 때 윙맨 차폐 100% 유지</summary><div class="report-prose"><p>슈터/커버 배정 + Code Red 트리거 시 윙맨 SHIELD. 기하 데모에서 차폐 유지 100%(지연 0/0.5...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · Code Red v0.5 — 단일 기체 v1.0 동결 조건 충족 (Venom 공동)</summary><div class="report-prose"><p>마지막 150판 검증에서 고도 하한·피격·무능력·생리 기준 모두 통과. 피격 차이는 유의하지 않음</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · 편대 유지층 v3 — 선회 추종 해결 (전투 컨트롤러 재활용)</summary><div class="report-prose"><p>윙맨 비행층을 전투 컨트롤러 자세 루프로 교체: 직진 45 m·선회 60 m로 안정(v2는 선회 266 m 발산)</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · Code Red v0.4 — 회피 중 음의 G·과부하 줄임 (Venom 공동)</summary><div class="report-prose"><p>당김 유지 롤 반전과 G 리미터로 음의 G 구간 37→9, 고G 상위 10% 5.5→5.2 G. 기존 기준 유지, 실측 G 목표는 미달</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · 편대 유지층 v2 — 직진 유지 성공, 선회는 전투 컨트롤러 재활용 필요</summary><div class="report-prose"><p>오토파일럿 기반 슬롯 추종: 직진 255 m→27 m 수렴, 선회 추종은 구조적으로 불가 → 윙맨에 전투 컨트롤러 재활용</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · Code Red v0.3 — 2단계 회피기동으로 피격 기준 통과 (Venom 공동)</summary><div class="report-prose"><p>조기 3 G 회피 + 근접 4.5 G 짧은 회피. 75판×2프로필 검증에서 기준 ①②③ 모두 통과, 음의 G 잔존</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · G-LOC 자동 회복 층(Code Red) 구현·검증 — Venom 공동</summary><div class="report-prose"><p>조종사 G-LOC 시 자동 회복 오버라이드 구현. 300판 검증: 고도 하한 관통 0, +4 G 기준 통과, +5 G 피격 기준 미통과</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>마일스톤 · 편대 스모크 테스트 통과 — 한 전장 3기 동시 비행 확인</summary><div class="report-prose"><p>Blue 2 + Red 1을 한 전장에 띄워 3기 독립 비행과 편대 간격 유지를 확인. 엔진 재작성 없이 편대 구현 가능</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · 2v1 협동 편대 비행 설계 착수</summary><div class="report-prose"><p>단일기 전투 컨트롤러를 재활용해 리더+윙맨 vs 1기 편대를 만든다. 다기 스모크 테스트 전 단계</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>결정 · RavenX와 연동: VTOL 천이 직후 공중전 돌입</summary><div class="report-prose"><p>RavenX 수직 이착륙 천이 직후 Mother Goose 공중전으로 바로 이어지는 구조로 연결한다</p></div></details>
+<details class="report-record"><summary><time>2026.10.26</time>진행 · BT 병합 사전 점검 — v0 후보 v3 동결</summary><div class="report-prose"><p>상대 5종×20판 사전 기준으로 v3를 MG-One v0 후보로 선정</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · Unreal 패킷에 HP가 없어 승패 판정 불가</summary><div class="report-prose"><p>Unreal 서버 패킷에 체력(HP) 값이 없다.</p>
+<p>뷰어 캡처(120 s·종료 시점)와 서버 로그로 판정한다. 재채점은 검증 전까지 보조로만 쓴다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · &#x27;20/20 승&#x27; 결과가 과대평가됨</summary><div class="report-prose"><p>체크포인트가 20/20 승으로 보고되었다.</p>
+<p>스폰을 다양화해 재평가하고, 판정 기준을 '최고 체크포인트'에서 '사전 기준 통과'로 바꿨다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>문제 해결 · 예선 패인 wez_threat≈0의 실제 원인</summary><div class="report-prose"><p>예선 패인으로 지목된 위협 지표 wez_threat가 거의 항상 0.</p>
+<p>위협 지표 정의를 재설계 대상으로 분리하고, 패인 판단은 검증(P2) 결과로 한다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.25</time>진행 · JSBSim 게이트 RL 재평가</summary><div class="report-prose"><p>20/20 승은 결정론 1판 반복이었음을 확인</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>진행 · 검증 프로토콜 P2 확정</summary><div class="report-prose"><p>기준기 상대 SPRT로 승패를 통계적으로 판정</p></div></details>
+<details class="report-record"><summary><time>2026.10.25</time>진행 · 출처 확정과 관측값(obs40) 감사</summary><div class="report-prose"><p>기록 전수 정독으로 출처를 확정하고 관측값 정의 결함을 찾음</p></div></details>
+<details class="report-record"><summary><time>2026.10.24</time>진행 · MG-One 통합 계획 수립</summary><div class="report-prose"><p>GF5와 팀 제출본을 하나의 행동트리로 합치는 계획</p></div></details>
+<details class="report-record"><summary><time>2026.07.12</time>진행 · 병렬 학습 안전장치 추가와 시험 실행</summary><div class="report-prose"><p>블록 전환 시 보상 급변을 막는 clip, 기준값 갱신(EMA), 환경별 격리를 독립 토글로 추가하고 시험 실행했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.07.11</time>결정 · 기동 블록별 보상 기준값 보정 방식 확정</summary><div class="report-prose"><p>보상 길잡이(Φ)의 스케일을 기본 기동 7개 블록마다 따로 맞추고, 학습 시작 때 한 번 고정하기로 했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.07.09</time>문제 해결 · 커리큘럼 학습기가 가끔 시작되지 않음</summary><div class="report-prose"><p>커리큘럼 학습 실행 시 확률적으로 Actor/Critic 값이 계속 n/a로 남고 gradient 갱신이 일어나지 않았습니다.</p>
+<p>iter 14~20까지 학습기가 켜지지 않으면 중단 후 다른 seed로 재실행합니다. 급할 때는 커리큘럼 없는 단일 학습으로 전환합니다(4번 중 4번 정상). 근본 수정은 엔진 담당에 요청했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.07.09</time>문제 해결 · 새 페널티가 보상을 폭주시킴</summary><div class="report-prose"><p>지면충돌 페널티가 추락(−100)보다 훨씬 큰 신호가 되었습니다.</p>
+<p>TTI·회복여유 합산에 step당 −1.0 상한을 걸고, 커리큘럼 전 단계 스케일을 1/3 수준으로 줄였습니다. 커리큘럼도 생존 신호를 앞단에 강하게 두는 5단계로 다시 짰습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.07.09</time>문제 해결 · 학습한 AI가 매 판 추락</summary><div class="report-prose"><p>보상이 −105 근처에 고정되고 승률 0%였습니다. SAC 탐색 계수(alpha)도 0.011까지 떨어져 새 행동을 거의 시도하지 않았습니다.</p>
+<p>고도 자체가 아니라 '회복할 수 없는 궤적'만 벌주도록 TTI(지면 도달 예상 시간)와 회복여유 페널티를 매 step 넣었습니다. 단위 테스트로 고고도 다이브와 저고도 수평비행은 벌을 받지 않음을 확인했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.07.08</time>결정 · 9단계 커리큘럼과 단일 러너 학습 확정</summary><div class="report-prose"><p>성능이 떨어진 v3 BT 상대를 빼고 9단계 커리큘럼을 정리했습니다. 보상 계산 오염을 막으려 병렬 러너를 1개로 고정했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.07.05</time>문제 해결 · 실전에서 받을 수 있는 정보만으로 관측값 재구성</summary><div class="report-prose"><p>학습 환경에서 쓰던 속도계·고도·체력 같은 값이 대회 추론 패킷에서는 0으로 들어옵니다.</p>
+<p>관측을 40-D로 새로 정하고, 모든 항목을 패킷 직접값·내부 프레임 카운터·패킷 유도값으로만 만들었습니다. 시간은 내부 카운터로 대체합니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.07.05</time>문제 해결 · &#x27;Phase&#x27; 용어 혼선 정리</summary><div class="report-prose"><p>코드와 문서에서 'phase'가 대회 시간대, 학습 단계, 커리큘럼 난이도를 모두 가리켰습니다.</p>
+<p>GamePhase(대회 시간대), TrainPhase(학습 단계), Stage(커리큘럼 난이도)로 이름을 나눴습니다. 이후 Block·Label까지 포함한 4개 축 표로 정리했습니다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.06.29</time>결정 · 기동 선택기 대신 단일 연속제어 정책으로 전환</summary><div class="report-prose"><p>기동을 골라 쓰는 계층 구조는 전환 지연이 생깁니다. 하나의 SAC 정책이 조종간을 직접 움직이고 기동은 창발되도록 바꿨습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.05.19</time>진행 · 기종 프로필·기동 블록 프로토타입 작성</summary><div class="report-prose"><p>F-16 프로필(코너 속도 350~450 kts, 9G 한계)과 지속 선회·급선회·추격·로우 요요 기동 블록을 코드로 시험했습니다.</p></div></details>
+<details class="report-record"><summary><time>2026.05.18</time>마일스톤 · AI 조종사 Mother Goose 기획</summary><div class="report-prose"><p>기종별 특성을 반영해 기동을 블록 단위로 저장하고, 기본→복합→전술 순서로 훈련하는 AI 조종사 구상을 정리했습니다.</p></div></details>
+</section>
+<footer class="report-source">자료: Project Hub 공개 기술 문서 및 프로젝트 기록.</footer></main></div></body></html>

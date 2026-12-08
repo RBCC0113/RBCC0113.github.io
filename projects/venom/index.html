@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Venom은 AI가 조종사·착용자의 움직임을 먼저 읽고, 사람 몸이 버틸 수 있는 한계를 대신 받아 주는 Human-AI 공생 플랫폼입니다. AI는 사람을 대체하지 않고, 사람과 기계 사이의 빠른 신경·구조 다리 역할을 합니다."><title>Venom · Engineering Project Hub</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../bwb/bwb.css"><link rel="stylesheet" href="../report.css"><script src="../../bwb/report-enhancements.js" defer></script></head>
+<body><header class="site-header"><nav class="shell nav" aria-label="주 메뉴"><a class="brand" href="../../">RBCC<span>0113</span></a><a href="../../#work">전체 프로젝트</a></nav></header>
+
+<div class="shell report-layout"><aside class="report-nav"><nav aria-label="기술보고서 목차"><strong>목차</strong><a href="#overview">프로젝트 개요</a><a href="#tracks">설계·연구 갈래</a><a href="#technical">핵심 기술</a><a href="#tech-petal-landing-gear">Petal Landing Gear</a><a href="#tech-mr-damper">MR Fluid Knee Damper</a><a href="#tech-g-loc-detection">G-LOC Detection</a><a href="#tech-emg-intent">EMG Intent Estimation</a><a href="#tech-power-budget">Power Budget &amp; Energy Harvesting</a><a href="#tech-code-red-sim">Code Red Simulation Plan</a><a href="#tech-code-red-protocol">Code Red Protocol</a><a href="#tech-exosuit-joint-load-bypass">Exosuit Smart Joint &amp; Load Bypass</a><a href="#cad">기구 CAD</a><a href="#records">개발 기록 · 문제 해결</a></nav></aside><main class="report-content"><header class="report-hero"><p class="label">기구 설계</p><h1>Venom</h1><p>Venom은 AI가 조종사·착용자의 움직임을 먼저 읽고, 사람 몸이 버틸 수 있는 한계를 대신 받아 주는 Human-AI 공생 플랫폼입니다. AI는 사람을 대체하지 않고, 사람과 기계 사이의 빠른 신경·구조 다리 역할을 합니다.</p></header>
+<section class="report-section" id="overview"><h2>프로젝트 개요</h2><div class="report-prose"><p>Venom은 AI가 조종사·착용자의 움직임을 먼저 읽고, 사람 몸이 버틸 수 있는 한계를 대신 받아 주는 Human-AI 공생 플랫폼입니다. AI는 사람을 대체하지 않고, 사람과 기계 사이의 빠른 신경·구조 다리 역할을 합니다.</p>
+<p>최우선 원칙 — "Save the Pilot First": 모든 자동 대응은 임무나 장비보다 사람의 생명과 의식을 먼저 지킵니다.</p>
+<ol>
+<li>즉각적인 치명 위험 회피 (지면·장애물 충돌, 구조 파손)</li>
+<li>생리 상태 회복·보호 (의식, 혈류, 관절, 척추)</li>
+<li>위협에서 이탈</li>
+<li>임무 목표</li>
+</ol>
+</div><dl class="report-meta"><div><dt>상태</dt><dd>기획 중</dd></div><div><dt>목표</dt><dd>AI가 조종사·착용자의 움직임을 먼저 읽고 생리적 한계를 대신 받아 주어, 9G 공중전과 중하중 지상 작전에서 사람을 살린다.</dd></div><div><dt>최근 업데이트</dt><dd>2026.11.01</dd></div><div><dt>기술</dt><dd>MR 유체 댐퍼 · EMG 의도 추정 · EEG·시선 기반 G-LOC 판정 · JSBSim·ArduPilot SITL</dd></div></dl></section>
+<section class="report-section" id="tracks"><h2>설계·연구 갈래</h2><ul><li><strong>동반자 인식</strong> — 조종사 상태(G-LOC)와 윙맨 위치·상태를 읽어 사람과 기계가 서로를 인식</li><li><strong>컨트롤</strong> — Code Red: 블랙아웃 때 AI가 조종을 넘겨받아 지면 회피 → 저G 회복 → 윙맨 차폐 → 조종 반환</li><li><strong>buzz</strong> — Track B 지상 외골격 Space Ranger: MR 유체 관절, 하중 우회, 펼침식 착지 갑옷</li></ul></section>
+<section class="report-section" id="technical"><h2>핵심 기술</h2><ul class="report-tags"><li><a href="#tech-petal-landing-gear">Petal Landing Gear</a></li><li><a href="#tech-mr-damper">MR Fluid Knee Damper</a></li><li><a href="#tech-g-loc-detection">G-LOC Detection</a></li><li><a href="#tech-emg-intent">EMG Intent Estimation</a></li><li><a href="#tech-power-budget">Power Budget &amp; Energy Harvesting</a></li><li><a href="#tech-code-red-sim">Code Red Simulation Plan</a></li><li><a href="#tech-code-red-protocol">Code Red Protocol</a></li><li><a href="#tech-exosuit-joint-load-bypass">Exosuit Smart Joint &amp; Load Bypass</a></li></ul></section>
+<section class="report-section" id="tech-petal-landing-gear"><h2>Petal Landing Gear</h2><div class="report-prose"><h2>무엇인가</h2>
+<p>Buzz 외골격의 착지 장치. 정강이 갑옷 슬리브가 <strong>포신이 요람 안에서 주퇴하듯</strong> 정강이를 따라 위아래로 움직인다. 낙하 중에는 슬리브가 발바닥보다 아래로 내려가 먼저 땅에 닿고, 닿는 순간 정강이를 따라 밀려 올라가며 충격을 받는다. 그 밀려 올라가는 거리가 감속 행정이다.</p>
+<p>왜 필요한가: 사양 Rev. C의 정강이 스트럿은 발판에서 끝난다. 그런데 착용자의 발이 발판을 딛고 있고 정강이는 줄어들 수 없으므로, 서 있는 동안 쓸 수 있는 행정이 거의 0이다.</p>
+<table>
+<thead>
+<tr>
+<th>대포</th>
+<th>Buzz 정강이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>포신</td>
+<td>정강이 갑옷 슬리브 (2단 텔레스코픽)</td>
+</tr>
+<tr>
+<td>요람·레일</td>
+<td>정강이 프레임(L3)의 레일</td>
+</tr>
+<tr>
+<td>발사 전 복좌</td>
+<td><strong>낙하 모드</strong>: 슬리브가 300 mm 내려가 발바닥 아래로</td>
+</tr>
+<tr>
+<td>주퇴</td>
+<td>착지 때 슬리브가 정강이를 따라 밀려 올라감 = 행정 250 mm</td>
+</tr>
+<tr>
+<td>주퇴 완충기 + 감속봉</td>
+<td>MR 실린더 + 테이퍼 감속봉 (정강이당 2개, 안쪽·바깥쪽)</td>
+</tr>
+<tr>
+<td>복좌기</td>
+<td>N₂ 가스 스프링: 슬리브를 접힌 위치로 되돌림</td>
+</tr>
+</tbody>
+</table>
+<h2>감속: 감속봉 + MR + 허니콤</h2>
+<ul>
+<li><strong>MR만으로는 못 받는다.</strong> 착지 속도에서는 코일을 꺼도 틈새 유동만으로 힘이 한계의 수 배가 된다(7.7 m/s에서 ×5.8).</li>
+<li><strong>감속봉(수동):</strong> 테이퍼 봉이 오리피스를 지나며 열린 면적이 행정을 따라 줄어, 속도가 줄어도 힘이 일정하다. 항공기 올레오 스트럿의 메터링 핀과 같은 원리. 면적 414 → 359 → 293 → 207 → 93 mm² (행정 0 → 237 mm).</li>
+<li><strong>MR 코일:</strong> 남은 15 %를 다듬는다(낮은 낙하, 행정 끝, 반동).</li>
+<li><strong>허니콤 압궤 카트리지:</strong> 실린더마다 하나, 12 g에서 찌그러지는 힘 퓨즈(Apollo 착륙선 다리 방식). Ø49 × 333 mm, 46 g, 1회용.</li>
+<li><strong>정전 시:</strong> 감속봉과 허니콤은 수동이라 전원 없이도 한계 안에서 착지.</li>
+</ul>
+<h2>착용자는 골반으로 받는다 (v0.5)</h2>
+<ul>
+<li>발판이 단단하면 착용자의 감속이 전부 발로 간다: 발 하나에 <strong>11.8 kN</strong> (종골·경골 골절 시작 약 4–6 kN).</li>
+<li>그래서 발판은 <strong>발당 2 kN에서 미끄러지는 마운트</strong>로 두고, 나머지 약 10 kN은 <strong>골반 하네스</strong>(사출좌석식 좌골 받침 + 허벅지 고리)로 골반 프레임에 전달한다. 하네스에는 <strong>14 g 하중 제한기</strong>를 직렬로 둔다(헬기 충격흡수 좌석식 안전 퓨즈).</li>
+<li><strong>15 g 평탄 감속은 척추에 안전하지 않다.</strong> 힘이 한 번에 걸리면 척추 동적응답지수(DRI, 사출좌석 기준 18 이하)가 22–24로 넘친다. 가벼운 슈트(45 kg)가 착용자(75 kg)보다 먼저 서면서 하네스를 당기는 것도 원인.</li>
+<li>결정: <strong>슬리브 감속 10 g</strong> (DRI 16). 실린더당 3.24 kN이라 무릎 댐퍼 v0.2 크기(Ø40)로 충분.</li>
+<li>한계: DRI는 앉은 자세 기준. 선 자세는 인체 모델이나 낙하 시험으로 확인 필요.</li>
+</ul>
+<h2>언제 펼치나 (v0.4 전개 규칙)</h2>
+<ul>
+<li>기존 "자유낙하 150 ms" 규칙은 3 cm 뜀에도 걸려, 점프 97 %·계단 65 %에서 잘못 펼쳤다(전개가 필요 없는 착지의 52 %).</li>
+<li>기준은 공중에 있는 시간이 아니라 <strong>예상 착지 속도</strong>다. v_td = √(v² + 2·g·h). 접힌 상태(무릎 MR + 발목 스프링)는 0.5 m 낙하, 곧 3.13 m/s까지 받는다.</li>
+<li><strong>규칙:</strong> 자유낙하(비력 &lt; 0.3 g, 20 ms) 중에 ① 아래쪽 거리센서로 계산한 예상 착지 속도 &gt; 3.33 m/s, 또는 ② INS 하강 속도 &gt; 3.33 m/s 이면 펼친다. 펼치면 착지까지 유지.</li>
+<li>결과(시나리오당 4000회): 잘못 펼침 <strong>2.1 %</strong>, 놓침 <strong>0.2 %</strong>. 남은 오류는 모두 0.45–0.56 m 낙하의 회색지대(무릎이든 슬리브든 안전).</li>
+<li><strong>전개는 멈춤 안전:</strong> 자유낙하에서는 슈트 전체가 같이 떨어지므로 슬리브 1.5 kg만 밀면 된다. 300 mm를 150 ms에 → 정강이당 약 70 N(체중의 12 %). 땅을 딛고 있을 때 잘못 터져도 사람을 들어 올리지 못한다. 전개 스프링 ≤ 150 N.</li>
+</ul>
+<h2>역할 나눔</h2>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>담당</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>걷기·계단·0.5 m 이하 낙하</td>
+<td>무릎 MR v0.2 + 발목 스프링 (슬리브 접힘)</td>
+</tr>
+<tr>
+<td>예상 착지 속도 &gt; 3.33 m/s</td>
+<td>슬리브 전개, 무릎 거의 편 상태(5°)로 잠금</td>
+</tr>
+<tr>
+<td>0.5–2.5 m 무동력 낙하</td>
+<td>슬리브 주퇴 10 g: 감속봉 + MR, 넘치면 허니콤</td>
+</tr>
+<tr>
+<td>2.5 m 초과</td>
+<td>감속 분사(고체 가스 발생기)로 착지 7.0 m/s까지 낮춘 뒤 슬리브 주퇴. 10 / 20 / 30 m → 0.79 / 1.18 / 1.47 kg</td>
+</tr>
+</tbody>
+</table>
+<h2>열린 과제</h2>
+<ul>
+<li>걸을 수 있으면서 입을 수 있는 하네스 형태(좌골 받침·허벅지 고리)</li>
+<li>비탈 착지 때 슬리브 레일의 옆 하중</li>
+<li>감속봉·오리피스 마모(철 입자, 약 45 m/s)</li>
+<li>거리센서 위치: 골반이 턱을 넘기 전까지는 출발면을 본다(0–200 ms로 가정)</li>
+<li>단단한 착지 뒤 허니콤 교체 절차</li>
+<li>마스터 사양 2.3절 "15 g"을 "DRI ≤ 18, 발 ≤ 2 kN, 15 g는 최대 상한"으로 바꾸는 제안 — Eric 결정 대기</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-mr-damper"><h2>MR Fluid Knee Damper</h2><div class="report-prose"><h3>무엇인가</h3>
+<p>외골격 무릎에 들어가는 선형 MR(자기유변) 유체 댐퍼. 잠금·감쇠·발전을 장치별로 나눠, 이 댐퍼는 <strong>충격 감쇠(Brace)</strong> 만 맡습니다.</p>
+<table>
+<thead>
+<tr>
+<th>일</th>
+<th>장치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>긴 정적 버팀(들기·스쿼트)</td>
+<td>기계식 래치 또는 EPM(유지 전력 0)</td>
+</tr>
+<tr>
+<td>충격·동적 감쇠(착지·넘어짐)</td>
+<td>선형 MR 댐퍼 + 솔레노이드 바이패스 밸브(~5–10 ms)</td>
+</tr>
+<tr>
+<td>회생 발전</td>
+<td>무릎 볼스크루 + BLDC 발전기</td>
+</tr>
+</tbody>
+</table>
+<h3>v0.2 설계 (2026-10-27)</h3>
+<ul>
+<li><strong>2코일 / 3극</strong> 피스톤: 양끝 극 8.5 mm, 가운데 공유 극 17 mm → 활성 간극 길이 4×8.5 mm</li>
+<li><strong>간극 1.0 mm</strong>, 코어 반경 13 mm, 벽 5 mm(외경 50), 보어 40 / 로드 12(속이 빈 로드로 코일 배선)</li>
+<li>코어 1.43 T(강철 한계 1.5 T 이하), 벽 1.08 T, NI 300, 6.9 A/mm², 코일 9 W</li>
+<li>항복력 <strong>3.9 kN</strong>(목표 3.5 kN, 여유 1.10), 스트로크 100 mm(팔 50 mm × 무릎 120°)</li>
+<li>플로팅 피스톤 + 가스실, 상·하 바이패스 포트, 양끝 GE10E 구면 베어링 아이</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>간극</th>
+<th>극</th>
+<th>코어 B</th>
+<th>코일</th>
+<th>항복력</th>
+<th>여유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.5 mm</td>
+<td>8.5</td>
+<td><strong>1.58 T ✗ 포화</strong></td>
+<td>40 W</td>
+<td>2.9 kN</td>
+<td>0.83</td>
+</tr>
+<tr>
+<td>1.0 mm</td>
+<td>8.5</td>
+<td>1.43 T</td>
+<td>9 W</td>
+<td>3.9 kN</td>
+<td>1.10</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>코일 전류 6.9 A/mm²는 연속 한계(5)보다 높지만, 정적 유지는 래치가 맡아 코일은 짧은 Brace 펄스로만 켜지므로 허용</li>
+<li>1.0 mm 간극의 스윙 끌림(~11 N·m)은 바이패스 밸브가 제거</li>
+</ul>
+<h3>CAD 모델</h3>
+<p>코드로 만드는 B-rep CAD(replicad / OpenCascade, Node). 치수는 <code>Buzz/cad/knee-damper-params.js</code> 하나에서 바뀝니다.</p>
+<ul>
+<li><code>node export.mjs</code> → GLB(Blender·웹 뷰어), STEP(FEA), STL</li>
+<li><code>node check.mjs</code> → 28개 부품, 스트로크 0 / 0.5 / 1에서 간섭 없음 확인</li>
+<li><code>node serve.mjs</code> → 브라우저 3D 뷰어(스트로크 애니메이션)</li>
+</ul>
+<h3>한계와 다음 단계</h3>
+<ul>
+<li>3.5 kN 목표는 정적 버팀에서 나온 값 — 이제 래치가 맡으므로 <strong>동적 Brace 하중 케이스</strong>(착지·비틀거림)를 따로 정해야 함</li>
+<li>선택한 MR 유체의 c 계수·τy 실측(c = 2.5는 추정), 댐퍼 질량, 침전·저온 점도, Winter 보행 데이터와 토크 비교</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-g-loc-detection"><h2>G-LOC Detection</h2><div class="report-prose"><p>센서: 시선 추적, EEG, 머리 자세 IMU, 조종 입력 감시.</p>
+<p>1단계 그레이아웃/터널 시야: 시야 협소, EEG 변화, 조종 입력 지연<br/>
+2단계 완전 G-LOC(무의식): 동공 무반응, 고개 떨굼, EEG 서파(델타/세타) 우세<br/>
+저산소: 무의식 다음 단계가 아니라 별도 분기(예: 산소 계통 고장)</p>
+<p>G-LOC 후 평균 무능력 시간 약 28초(무의식 ~12초 + 혼란 ~15초). 2단계 이상은 이 시간 이상 G-Cap 유지.<br/>
+검증 필요: 1단계 표지로서 알파파 감소는 문헌마다 일관되지 않음 → 시선·조종 입력 지표로 보완.</p>
+<h3>오프라인 검증: 공중전 로그에 G-LOC 모델 적용 (2026-10-27, Mother Goose 지원)</h3>
+<p>코드: <code>Gundam/sim/gloc_offline/</code> (<code>python run_gloc.py</code>, ~12분, 결과 <code>out/</code>, 요약 <code>summary.md</code>). Venom에서 재실행해 CSV 6개가 원본과 동일함을 확인.</p>
+<ul>
+<li>데이터: Mother Goose JSBSim 1:1 근접 공중전(BFM) 로그 530교전. 조종사 = MG 강화학습 에이전트</li>
+<li>모델 A: G-시간 허용 곡선(GZK 계열) 누적. 모델 B: 동적 혈류 모델. 기준 보호 +4 G(안티G 슈트·호흡법 가정)</li>
+<li>단계: 1단계 경고(허용 G-시간 절반 소모 / 시야가 뇌보다 ~1 G 먼저 손실), 2단계 = G-LOC 판정 = Code Red 발동</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>지표</th>
+<th>모델 A</th>
+<th>모델 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G-LOC 교전 비율</td>
+<td>62 % (331/530)</td>
+<td>75 % (400/530)</td>
+</tr>
+<tr>
+<td>G-LOC 횟수</td>
+<td>474</td>
+<td>803</td>
+</tr>
+<tr>
+<td>판정 시 Gz 중앙</td>
+<td>9.9 G</td>
+<td>10.0 G</td>
+</tr>
+<tr>
+<td>직전 8.5 G 초과 연속 노출 중앙</td>
+<td>8.1 s</td>
+<td>5.4 s</td>
+</tr>
+<tr>
+<td>첫 G-LOC 시각 중앙</td>
+<td>교전 47 s</td>
+<td>교전 37 s</td>
+</tr>
+<tr>
+<td>판정 고도 중앙</td>
+<td>822 m</td>
+<td>987 m</td>
+</tr>
+<tr>
+<td>28 s 외삽 시 하한(304.8 m) 관통</td>
+<td>31 %</td>
+<td>48 %</td>
+</tr>
+</tbody>
+</table>
+<p>의미</p>
+<ul>
+<li>G-LOC는 대부분 저고도·~700 kt에서 생김 → Code Red 0단계(충돌 회피 최우선)가 자주 필요</li>
+<li>결과는 보호 가정에 매우 민감: +5 G면 모델 A 9 %·모델 B 58 %, +6 G면 거의 0</li>
+</ul>
+<p>한계</p>
+<ul>
+<li>로그에 G 하중(NZ)이 없어 자세·속도로 복원(위치 기반 독립 계산과 RMS 중앙 0.17 G 차이)</li>
+<li>보호 +4 G, 일부 모델 파라미터, 28 s 무능력 시간은 가정</li>
+<li>RL 에이전트는 사람 한계를 몰라 실제 조종사보다 G 노출이 큼. 하한 관통은 하강률 외삽값(시뮬 조종사는 의식을 잃지 않으므로 실제 로그상 관통은 0)</li>
+</ul>
+</div></section>
+<section class="report-section" id="tech-emg-intent"><h2>EMG Intent Estimation</h2><div class="report-prose"><p>압박복 안쪽에 주요 근육 긴장선을 따라 EMG 센서 그리드를 배치합니다.<br/>
+EMG 처리에는 50~150 ms 창이 필요해 "0.005초 의도 감지"는 불가능합니다. 대신 EMG는 전기역학적 지연 때문에 실제 움직임보다 30~100 ms 먼저 나타나므로, 이 앞섬을 이용해 댐퍼 Brace 모드(충격 예측 시 ~10 ms 안에 바이패스 닫고 코일 최대)와 잠금 판단을 앞당깁니다.</p>
+</div></section>
+<section class="report-section" id="tech-power-budget"><h2>Power Budget &amp; Energy Harvesting</h2><div class="report-prose"><p>소비: 전투·고속 주행 ~979 W, 순찰 보행 ~455 W.<br/>
+회생 발전(착용자가 지치지 않는 범위): 달리기 ~11 W, 걷기 ~2.6 W. 문헌의 무릎 발전 결과(걷기 ~5 W, Donelan et al., 2008)와 일치.<br/>
+→ 회생 발전은 주전원이 아니라 생명유지 센서·비상 비콘용 예비 전원.</p>
+<p>배터리(Li-ion 250 Wh/kg, 셀 기준, 패키징 +30~50%)</p>
+<ul>
+<li>4시간 순찰 @455 W: 1.82 kWh, 셀 ~7.3 kg</li>
+<li>1시간 순찰 + 15분 전투: 0.70 kWh, 셀 ~2.8 kg</li>
+</ul>
+<p>하중 유지: 30분 스쿼트를 코일로 유지하면 무릎당 ~5 Wh, EPM은 ~10 J.</p>
+</div></section>
+<section class="report-section" id="tech-code-red-sim"><h2>Code Red Simulation Plan</h2><div class="report-prose"><h3>순서</h3>
+<ol>
+<li><strong>G-LOC 모델 (Mother Goose JSBSim, 완료 — 기술 페이지 G-LOC Detection):</strong> BFM 교전 로그의 G 시계열에 G-시간 허용 곡선(Stoll/GZK 계열)·동적 누적 모델을 오프라인으로 적용해, 실제 교전에서 언제 G-LOC 위험이 생기는지 확인</li>
+<li><strong>조종권 인수(Code Red 오버라이드):</strong> 감지 시 조종 입력을 AI로 넘기는 층을 행동 트리로. 지형이 없으므로 고도 하한으로 충돌 회피를 대신</li>
+<li><strong>Loyal Wingman 차폐:</strong> 2D 운동학으로 유도·타이밍 검증(완료) → ArduPilot SITL 다중 인스턴스로 이전</li>
+</ol>
+<h3>윙맨 차폐 2D 결과 (2026-10-27, RavenX 지원)</h3>
+<p>코드: <code>Gundam/sim/wingman2d/</code> (<code>python sweep.py &amp;&amp; python plot.py</code>, ~20초)</p>
+<ul>
+<li>유도: 매 주기 적→아군기 시선(LOS) 위 거리 d 지점(차폐점)을 계산해 드론을 보냄. 적이 가까워지면 d_eff = min(d, 0.8 × 적–아군 거리)</li>
+<li>KPI: 차폐 진입 시간, G-Cap(28초) 동안 사격 원뿔 차폐 유지율, 아군기 최소 이격, 드론 가속·선회 한계</li>
+<li>결과: d 400 m·드론 250–300 m/s에서 유지율 99.1 %, 기본(d 200, 300 m/s, 지연 2 s) 96.6 %. 드론이 아군기(250 m/s)보다 느리면 8–27 %</li>
+<li><strong>설계 조건: 드론 최대속도 &gt; 아군기 속도, d 200–400 m</strong></li>
+</ul>
+<h3>SITL로 옮길 때</h3>
+<ul>
+<li>ArduPlane GUIDED 모드는 위치 목표를 선회 중심으로 해석하므로 차폐점을 그대로 보내면 안 됨 → 리드점 + 속도 맞춤, 또는 자세 명령(SET_ATTITUDE_TARGET). 파이프라인은 Copter로 먼저 검증하는 방법도 있음</li>
+<li>ArduPlane 기본 SITL 다중 인스턴스(-I 0/1/2) + 바깥 pymavlink 유도기. Gazebo 불필요</li>
+<li>플레어·재밍은 물리 대신 이벤트 + 지표로 평가</li>
+</ul>
+<h3>다음에 더할 것</h3>
+<p>3D·고도(Auto-GCAS 0단계, 상승 G-Cap), 적이 윙맨에 반응, 센서 오차, 데이터링크 지연·두절</p>
+<h3>G-LOC 오프라인 결과 요약 (2026-10-27)</h3>
+<p>530교전 중 62–75 %에서 G-LOC 판정(보호 +4 G 가정), 판정 고도 중앙 822–987 m, 28 s 외삽 시 하한 관통 31–48 %. 상세는 G-LOC Detection 페이지, 코드 <code>Gundam/sim/gloc_offline/</code>.</p>
+</div></section>
+<section class="report-section" id="tech-code-red-protocol"><h2>Code Red Protocol</h2><div class="report-prose"><p>G-LOC 2단계(완전 의식 상실) 감지 시 실행합니다.</p>
+<ol>
+<li>충돌 확인(최우선): 예상 경로가 지면·지형과 충돌하면 Auto-GCAS식 회복이 모든 단계를 덮어씀</li>
+<li>관성 벡터 완료: 기동을 갑자기 멈추지 않고 진행 중인 회피 기동을 끝까지 마쳐 적 초기 사격 원뿔에서 이탈</li>
+<li>이탈 후 저G 전환(G-Cap): +1.5~2.0G로 완만한 상승·수평 비행을 유지해 뇌 혈류와 의식 회복</li>
+<li>윙맨 차폐(외주 방어): Loyal Wingman 드론이 편대를 이탈해 적 사격축에 들어가 플레어·디코이·능동 재밍으로 물리·전자 방패 역할</li>
+<li>조종권 반환: 조종사 회복이 확인된 뒤에만</li>
+</ol>
+<p>열린 과제: G-Cap 최소 유지 시간(G-LOC 회복 평균 ~28초), 윙맨 데이터링크와 두절 시 행동, 조종권 반환 판정 규칙.</p>
+</div></section>
+<section class="report-section" id="tech-exosuit-joint-load-bypass"><h2>Exosuit Smart Joint &amp; Load Bypass</h2><div class="report-prose"><p>4층 스마트 관절·스킨</p>
+<ol>
+<li>생체 감지 스킨: CNT 직조 압박 내피 + 주요 근육 긴장선을 따라 EMG 센서 그리드</li>
+<li>인공 근육 힘줄: SMA·EAP 교차 직조 다발 (SMA는 대역폭 ~1 Hz·효율 1~5%라 주 구동기는 전기유압/EAP 검토, SMA는 느린 잠금·자세 유지용)</li>
+<li>MR 유체 서스펜션: 평소엔 유연, 충격 시 단단한 버팀</li>
+<li>겹침식 판갑: 카본-티타늄 슬라이딩 판이 겹쳐 깊이 굽혀도 관절 전단·피부 끼임 없음</li>
+</ol>
+<p>중하중 우회(Load Bypass)</p>
+<ul>
+<li>배낭·적재 하중을 카본 복합재 외부 척추로 바로 발판에 전달 → 사람 골격을 완전히 우회 (선례: Lockheed HULC, Sarcos Guardian XO)</li>
+<li>들기 의도 감지 시 고관절·요추·무릎을 잠가 버팀</li>
+<li>유체 쿠션이 고압 부위에서 빠져 비틀림·측면 응력을 관절 둘레에 고르게 분산</li>
+</ul>
+<p>관절별 배분</p>
+<ul>
+<li>무릎: 래치/EPM 잠금, 선형 MR + 바이패스 감쇠, 볼스크루 발전</li>
+<li>고관절: 래치/EPM, 소형 MR(측면·회전)</li>
+<li>요추: 수동 카본 기둥 + 엘라스토머</li>
+<li>발목: 수동 스프링</li>
+</ul>
+<p>제어 모드: Free(보행) / Brace(충격 예측, ~10 ms) / Lock(들기 + 정지 자세) / Fail-safe(정전 시 래치 풀림·감쇠 유지 → 착용자가 갇히지 않음)</p>
+<p>열린 과제: 정격 적재량과 안전계수, 잠긴 상태에서 넘어질 때 해제 조건, 유체 프레임의 압력·누설·관통 고장 모드.</p>
+</div></section>
+<section class="report-section" id="cad"><h2>기구 CAD</h2><p>Buzz 트랙의 무릎 댐퍼와 착지용 정강이 기구의 설계 모델입니다.</p>
+<div class="report-prose"><table><thead><tr><th scope="col">기구</th><th scope="col">편집용</th><th scope="col">메시</th></tr></thead><tbody>
+<tr><th scope="row">무릎 댐퍼</th><td><a href="cad/knee-damper.step" download>STEP</a></td><td><a href="cad/knee-damper.stl" download>STL</a></td></tr>
+<tr><th scope="row">정강이 착지 기구</th><td><a href="cad/shin-landing.step" download>STEP</a></td><td><a href="cad/shin-landing.stl" download>STL</a></td></tr>
+</tbody></table></div></section>
+<section class="report-section" id="records"><h2>개발 기록 · 문제 해결</h2><details class="report-record"><summary><time>2026.11.01</time>진행 · Petal landing gear v0.5 3D model</summary><div class="report-prose"><p>정강이 착지장치 v0.5·무릎 댐퍼 3D 모델 47부품, 간섭 검사 통과. 문서와 다른 2곳(보어 Ø50, 허니콤 36...</p></div></details>
+<details class="report-record"><summary><time>2026.11.01</time>진행 · Daily 11-01: C9 — occlusion added, pre-positioning hurts leader</summary><div class="report-prose"><p>가림 모델이 없었음을 확인하고 넣었지만 리더 격추 불변. 경보 전 선점(P)은 리더 상한 탓에 오히려 악화. G2...</p></div></details>
+<details class="report-record"><summary><time>2026.10.31</time>결정 · MG C8: shielding saves no leader → G1/G2, C9 first, RL on hold</summary><div class="report-prose"><p>격추 모델 수정 후에도 차폐가 리더를 못 구함(리더 단독과 동일). G1 1700 m 승인·G2 정의 → C9(가림...</p></div></details>
+<details class="report-record"><summary><time>2026.10.31</time>진행 · Daily 10-31: C8 — kill model fixed, shielding still saves no leader</summary><div class="report-prose"><p>C8: 격추 사거리 버그(2500→1200 m) 수정, 리더 상한 작동. 새 위협 기하(1700 m)에서도 차폐가 리더...</p></div></details>
+<details class="report-record"><summary><time>2026.10.30</time>진행 · Daily 10-30: C7 reviewed, RL on hold, C8 started</summary><div class="report-prose"><p>C7 관문 미통과·차폐 여유 0·격추 모델 의심 → RL 보류, MG가 C8(격추 모델·여유 확인·리더 상한·재켜짐...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>결정 · MG C7: gate failed, no shielding margin → RL on hold, C8 first</summary><div class="report-prose"><p>C7 관문 미통과. 리더 결과가 arm과 무관(여유 0)·리더 상한 미적용·격추 모델 의심 → RL 보류, C8(격추...</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>결정 · MG C5b/C6: gate failed, re-diagnosed → RL on hold, C7 first</summary><div class="report-prose"><p>관문 실패, 원인 재해석(차폐 모드 미시험·윙맨 피격·에너지 부족) → RL 보류, C7(차폐 v2 + 리드 기하) 먼저</p></div></details>
+<details class="report-record"><summary><time>2026.10.29</time>문제 해결 · Daily 10-29: 2v1 shield C5b/C6, gun-range W3&#x27; 0 %</summary><div class="report-prose"><p>건레인지 창(rLB ≤ 1200 m)에서 윙맨 차폐 3D W3′가 C5b·C6 전 조건 0 % (목표 ≥ 30 %).</p>
+<p>26절(e/224): RL 보류, C7 먼저. 27절(e/225): C7도 0 %, 리더 상한 미적용·격추 모델 의심 → C8. 28절(e/266): 격추 사거리 버그(2500→1200 m) 수정 뒤에도 차폐가 리더를 못 구함 → G1 1700 m 승인·G2 정의, C9(가림 모델·경보 전 배치·방호 차폐기) 먼저, RL 보류. 최신 결정: https://project-portal-cadh.onrender.com/p/venom/e/266</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · 윙맨 SITL 종료: 규칙 ④ v1.2 확정(교차 중 −6 m 유지, 3D W3′ 85–89 %, 4/4 PASS), 합류 수직 속도 ≥25 m/s·예측 6 s 반영</summary><div class="report-prose"><p>ArduPlane SITL에서 v1.2가 교차 내내 고도 보호를 유지하고 교차 뒤에만 합류, 3D 차폐 85–89...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · 윙맨 규칙 ④ v1.2: 합류는 교차가 끝난 뒤(슬롯 75 m 안 + 앞 5 s 예측 이격 ≥ 규칙+60 m) — 합류하면 3D W3′ 2→90 %</summary><div class="report-prose"><p>SITL에서 선으로 합류하면 3D 차폐가 2–3 %→약 90 %로 돌아오지만, v1.1 문구는 t=0에 합류해 교차 중...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · MG C5: 건레인지 창 W3′ 0 % — 차폐 시점과 위협 시점이 어긋남 → 관문은 건레인지 창으로, 리더 차폐 모드(≤4 G·γ≤15°) C6 시험</summary><div class="report-prose"><p>3D 수직 유도를 넣어도 적이 건레인지에 들어오면 리더의 6 G 회피가 차폐를 깨 W3′ 0 %. 관문을 건레인지...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · 윙맨 규칙 ④ 정정: 75 m 아래 쌓기가 3° 원뿔을 막음(3D W3′ 0–4 %) → 교차 때만 쌓고 선으로 합류, SCALE5 견고성 12/12 PASS</summary><div class="report-prose"><p>SITL W3′를 2D로만 계산한 오류를 3D로 정정하니 쌓은 변형은 0–4 %. 규칙 ④ v1.1로 교차 때만...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · MG 2v1 210판 재집계: 안전 전부 통과, 차폐 이득은 미증명(p 0.13·실효 기하 2개), W3′ 병목은 수직 유도 → 규칙 v1 3D 이식으로 관문 판정, GCAS 운용 포락 기록</summary><div class="report-prose"><p>210판 바닥 관통·backstop 0. 격추 70→57 %는 실효 기하 2개라 이득으로 못 봄(p ≥ 0.125)....</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · Wingman SITL 마무리: 떨림 수정으로 과주행 해결, 규칙 세트 v1 확정(trail 선이동·반대쪽 회피·75 m 사전 쌓기·감속 곡선)</summary><div class="report-prose"><p>속도 명령 떨림 수정으로 16/16 후반 과주행 해결, 감속 곡선 효과는 작음. 윙맨 규칙 세트 v1과 이격 판정식을...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · Wingman SITL SCALE3: 반대쪽 회피로 진입 이격 해결, 후반 과주행은 속도 명령 떨림이 주원인(감속 곡선 효과는 미확인)</summary><div class="report-prose"><p>리더가 윙맨 반대쪽으로 회피하면 진입 이격 6/6 통과(규칙의 2배). 후반 과주행은 속도 명령 ±5 m/s 떨림 탓...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · Wingman SITL 일관 축척: trail 시작만 이격 통과, 편대점 진입은 리더가 윙맨 쪽으로 꺾을 때 실패(속도 27 % 감속 필요)</summary><div class="report-prose"><p>길이·속도 모두 1/12.5로 재비행: 계획 방송 trail 시작 W3′ 84–99 %, 이격 전부 통과. 편대점...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · Loyal Wingman ArduPilot SITL: 계획 방송이 2 s 지연 차폐를 2 %→69 %로</summary><div class="report-prose"><p>ArduPlane SITL 46케이스: d 300 m + 리더 계획 방송이 최선(0.5 s 88.5 %, 2 s 69...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · v1.1 GCAS 포락 안 검증, 윙맨은 선 방향 속도 제어로</summary><div class="report-prose"><p>GCAS 단독 40판 바닥 0·얕은 강하 오발동 0, 8022는 포락 밖 한계. 2v1 윙맨이 리더를 앞질러 W3′...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · 2v1 차폐 거리 탐색: d는 이격 보호와 같이만, carrot을 선 위로 시험</summary><div class="report-prose"><p>d만 올리면 최소 이격 45 m로 역효과 → 기본값 S2(d 400·마진 120·이득 3.0). 차폐 0 %는 고정...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>문제 해결 · 착지 15 g는 척추에 안전하지 않음: 골반 하네스 + 10 g</summary><div class="report-prose"><p>발판으로 착지 하중을 받으면 발 하나에 11.8 kN(골절 시작 4–6 kN). 사양의 15 g 평탄 감속은 척추 DRI 22–24로 한도 18 초과.</p>
+<p>v0.5: 발판은 발당 2 kN 무너짐 마운트, 나머지는 골반 하네스(좌골 받침+허벅지 고리, 14 g 하중 제한기 직렬). 슬리브 감속 10 g(DRI 16.2), 무동력 낙하 한도 3.8→2.5 m, 그 위는 감속 분사로 7.0 m/s까지.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.28</time>결정 · 착지 슬리브 전개 규칙 v0.4</summary><div class="report-prose"><p>자유낙하 150 ms 규칙은 오전개 52 % → 예상 착지속도 또는 하강속도 &gt; 3.33 m/s로 바꿔 오전개 2.1...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>진행 · Code Red 2v1 1차: 차폐 기준을 각도로, v1.1 GCAS 시험 추가</summary><div class="report-prose"><p>36판: v1.1 바닥·backstop 0이지만 바닥 근처에 안 가 미검증, 차폐 ≈0 %는 carrot 오프셋 탓 →...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · Code Red v1.0 동결</summary><div class="report-prose"><p>재집계 일치, 바닥 관통 0, +4 G 피격 6 vs 11. 블렌드 G는 반환 한계로 기록, 다음 v1.1에서 GCAS...</p></div></details>
+<details class="report-record"><summary><time>2026.10.28</time>마일스톤 · Loyal Wingman 3D 차폐 + Code Red 연동 검증</summary><div class="report-prose"><p>지연 0/0.5/2 s에서 차폐 91/88/75 %, 외삽·계획 방송·jink 금지가 필수, d 300 m 최적, 바닥 관통 0</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>마일스톤 · Code Red v0.5: 모든 통과 기준 충족, v1.0 동결 결정</summary><div class="report-prose"><p>MG JSBSim 150판: 하한 관통 0, 사격 원뿔 체류 −66~74 %, 무능력 −40~53 %, 피격 C≤B(7...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · Code Red v0.4: 실측 음의 G·과부하 크게 줄임, v1.0 직전</summary><div class="report-prose"><p>비행 모델에서 실제로 걸린 G를 기준으로 다듬음: 반전 중 음의 G 구간 37→9건(최저 −2.65→−1.39 G),...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>마일스톤 · Code Red v0.3: 피격 3 vs 11로 감소, 통과 기준 모두 충족</summary><div class="report-prose"><p>MG JSBSim 300판(셀 75): 하한 관통 0, Code Red 중 피격 +4 G에서 3 vs...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · Code Red v0.2: 사격 원뿔 체류 70% 감소, 피격은 아직 표본 부족</summary><div class="report-prose"><p>MG JSBSim 300판 검증: 하한 관통 0, 사격 원뿔 체류 −70~75 %, 총 무능력 −40~55 %. 피격은...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · Code Red v0.1: 추락은 막았지만 피격이 늘어남</summary><div class="report-prose"><p>Mother Goose 구현 1차 검증(141판, 셀당 10판)에서 하한 관통은 0으로 통과했지만, 추락+피격이 무조치(조종사 무의식) 대비 확실히 줄지 않았습니다. 고도 하한 보호(DECK FLOOR) 켬: C 2/10 vs B 2/10, 끔: C 2/10 vs B 6/10(p=0.085).</p>
+<p>v0.2: 사격 원뿔/WEZ 안이면 3 G 이하로 뱅크 ±60° 반전과 고도 변경(GCAP-JINK). 3 G는 무의식 허용치 아래라 회복을 늦추지 않음. 윙맨이 차폐 중이면 직진 우선. 기준은 DECK ON(실기엔 Auto-GCAS)으로 바꾸고 판정을 Code Red 중 피격·사격 원뿔 체류·총 무능력 시간으로 정함. 60 s 재래치 실제 구현, 시드 5개로 확대해 재검증 중.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.27</time>결정 · Code Red 오버라이드 층 설계 v0.1 (MG 공동 작업)</summary><div class="report-prose"><p>G-LOC 감지 시 AI가 조종을 넘겨받는 규칙 확정: 지면 회피 최우선 → 회피 기동 마무리 → 1.5 G 저G 상승...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>마일스톤 · G-LOC 모델 공중전 로그 오프라인 검증</summary><div class="report-prose"><p>Mother Goose JSBSim 530교전에 G-LOC 모델 2종 적용: 62–75 % 교전에서 G-LOC, 판정...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · MR 댐퍼만으로는 착지 충격을 못 받음</summary><div class="report-prose"><p>정강이 착지 스트럿을 v0.2 MR 카트리지로 만들면 3 m 낙하(접지 7.7 m/s)에서 코일을 꺼도 수동 힘이 18.9 kN으로 꽃잎 한계 3.25 kN의 5.8배, 7.5 m 낙하에선 12.8배가 됩니다. 제어와 무관하게 15 g를 넘습니다.</p>
+<p>꽃잎마다 3단 직렬: (1) 피스톤 안 수동 블로오프 포핏(유로 316 mm²)으로 고속 힘을 3.25 kN에 묶고 코일은 저속·행정 끝·반동만 제어, (2) 한계 100%에서만 찌그러지는 알루미늄 허니컴 힘 퓨즈(Ø45×320 mm, 37 g, Apollo 착륙선 방식), (3) 몸통은 그 이상을 받지 않음. 정전 시에도 수동 요소로 안전. 계산: Buzz/tools/landing-sizing.mjs</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.27</time>결정 · Track B 마스터 사양 Rev. C 반영</summary><div class="report-prose"><p>관절 모터 없음·MR 상시 순환 사양에 맞춰 발전기 제외, 바이패스를 순환 레일에 연결, PM 바이어스 추가, 정강이...</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>마일스톤 · Loyal Wingman 차폐 2D 시뮬레이션 검증</summary><div class="report-prose"><p>72 케이스 스윕: d 200–400 m·드론이 아군기보다 빠르면 G-Cap 28초 동안 차폐 96–99 % 유지.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · 무릎 MR 댐퍼 v0.2 CAD 모델</summary><div class="report-prose"><p>코드 기반 CAD로 STEP·GLB·STL 출력, 28개 부품 간섭 검사 통과, 3D 뷰어.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · v0.1 댐퍼 피스톤 자기 포화</summary><div class="report-prose"><p>v0.1 설계(간극 1.5 mm, 극 20 mm, 0.8 T)의 힘 계산이 실제로는 나올 수 없었다.</p>
+<p>2코일/3극 피스톤(양끝 극 8.5 mm, 가운데 극 17 mm), 간극 1.0 mm, 코어 r 13, 벽 5 mm(외경 50). 코어 1.43 T, 코일 9 W, 항복력 3.9 kN(여유 1.10). 늘어난 스윙 끌림(~11 N·m)은 바이패스 밸브가, 연속 한계를 넘는 전류 밀도(6.9 A/mm²)는 래치가 정적 유지를 맡아 짧은 Brace 펄스만 켜지므로 허용.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.27</time>결정 · 다른 프로젝트와 협업해 시뮬레이션부터</summary><div class="report-prose"><p>Mother Goose(JSBSim)에서 G-LOC 시험, RavenX(ArduPilot SITL)에서 윙맨 차폐 프로토타입.</p></div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · 설계 검토에서 바로잡은 주장들</summary><div class="report-prose"><p>초기 청사진의 일부 주장이 생리학·공학 사실과 맞지 않았다.</p>
+<ol>
+<li>G-LOC 시 EEG '평탄' → 실제로는 서파 우세로 판정 기준 수정. 2) Code Red에 0단계(Auto-GCAS식 충돌 회피) 추가 — 저고도에서 회피 기동을 마치다 지면 충돌 가능. 3) '0.005초 의도 감지' → EMG 처리에 50~150 ms 필요, 대신 EMG가 동작보다 30~100 ms 먼저 나온다는 점을 이점으로. 4) SMA 주 구동기는 대역폭 ~1 Hz·효율 1~5%로 부적합 → 전기유압/EAP 검토.</li>
+</ol>
+</div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · 하중 유지 전류(Holding current)</summary><div class="report-prose"><p>MR 잠금으로 무거운 짐을 든 자세를 30분 유지하면 전류가 계속 필요하다.</p>
+<p>코일 연속 통전은 무릎당 약 5 Wh, EPM(전기영구자석)은 약 10 J. 정적 유지는 EPM/래치로 맡긴다.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.27</time>문제 해결 · 무릎 MR 댐퍼 하나로는 세 가지 일을 못 함</summary><div class="report-prose"><p>하나의 MR 댐퍼로 하중 잠금·충격 흡수·보행 시 투명감을 모두 맡기면 서로 충돌한다.</p>
+<p>정적 버팀은 래치/EPM, 충격은 MR 댐퍼(1.5 mm 간극 + 바이패스 밸브), 발전은 볼스크루 발전기로 분리. 필요 토크 177 N·m → 댐퍼 힘 ~3.5 kN 기준으로 크기 산정.</p>
+</div></details>
+<details class="report-record"><summary><time>2026.10.27</time>진행 · 프로젝트 문서 구조 정리</summary><div class="report-prose"><p>설계 청사진을 Venomsis·Gundam·Buzz 세 폴더로 나누고 문서마다 Open issues 목록을 붙임.</p></div></details>
+</section>
+<footer class="report-source">자료: Project Hub 공개 기술 문서 및 프로젝트 기록.</footer></main></div></body></html>
