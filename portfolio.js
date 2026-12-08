@@ -1,5 +1,18 @@
 const projects = [
   {
+    slug: "bwb", title: "BWB 3m MotherGoose", category: "AIRCRAFT DESIGN",
+    image: "./assets/mother-goose-flight.jpg",
+    summary: "2025년 전국 대학생 자작모형항공기 경진대회에 출전한 DuctDuct 팀의 3m급 혼합익기. BWB 동체와 결합익을 적용하고, 90mm 전동 덕티드 팬 두 개를 탑재했습니다.",
+    process: "고종횡비 주익의 처짐을 줄이기 위해 후방 결합익을 적용했습니다. 주익의 카본 파이프 스파와 3D 프린팅 결합부를 사용해 기체를 제작했고, 대회 이후 OpenVSP/VSPAERO와 XFLR5로 공력 특성을 추가 검토했습니다.",
+    result: "2025년 8월 30일 경남 고성에서 본선 비행심사를 진행했고, 고정익 창작 부문 장려상을 받았습니다.",
+    youtubeId: "1LJJETUUHeY",
+    gallery: [
+      { image: "./assets/mother-goose-openvsp.png", caption: "OpenVSP 모델의 주익, 결합익과 수직미익" },
+      { image: "./assets/mother-goose-structure.jpg", caption: "주익 구조 도면과 카본 파이프 배치" },
+      { image: "./assets/mother-goose-polar.png", caption: "VSPAERO로 해석한 양항비 곡선" }
+    ]
+  },
+  {
     slug: "ravenx", title: "RavenX", category: "AIRCRAFT DESIGN",
     image: "./assets/ravenx.jpg",
     summary: "항공기 형상과 발사·착륙 장치를 설계하고 비행 시뮬레이션으로 운용 조건을 검토한 프로젝트.",
@@ -21,25 +34,24 @@ const projects = [
   }
 ];
 
-const grid = document.querySelector("#project-grid");
-const dialog = document.querySelector("#project-dialog");
-const detailImage = document.querySelector("#project-image");
-const detailList = document.querySelector("#project-details");
-const pdf = document.querySelector("#project-pdf");
 const fields = { role: "내 역할", process: "설계·구현 과정", result: "검증 결과" };
 
-function openProject(project) {
+function renderProject(project) {
+  const detailImage = document.querySelector("#project-image");
+  const detailList = document.querySelector("#project-details");
+  const pdf = document.querySelector("#project-pdf");
+  document.title = project.title + " · RBCC0113";
   document.querySelector("#project-category").textContent = project.category;
   document.querySelector("#project-title").textContent = project.title;
   document.querySelector("#project-summary").textContent = project.summary;
-  detailImage.hidden = !project.image;
-  if (project.image) detailImage.src = project.image;
-  else detailImage.removeAttribute("src");
+  if (project.image) {
+    detailImage.hidden = false;
+    detailImage.src = project.image;
+    detailImage.alt = project.title + " 대표 이미지";
+  }
   document.querySelector("#project-actions").hidden = !project.pdf;
   if (project.pdf) pdf.href = project.pdf;
-  else pdf.removeAttribute("href");
 
-  detailList.replaceChildren();
   for (const [field, label] of Object.entries(fields)) {
     if (!project[field]) continue;
     const term = document.createElement("dt");
@@ -48,16 +60,44 @@ function openProject(project) {
     definition.textContent = project[field];
     detailList.append(term, definition);
   }
-  dialog.showModal();
-  dialog.scrollTop = 0;
+  if (project.gallery?.length) {
+    const section = document.querySelector("#project-gallery");
+    const gallery = section.querySelector(".project-gallery-grid");
+    for (const item of project.gallery) {
+      const figure = document.createElement("figure");
+      const image = document.createElement("img");
+      const caption = document.createElement("figcaption");
+      image.src = item.image;
+      image.alt = item.caption;
+      image.loading = "lazy";
+      caption.textContent = item.caption;
+      figure.append(image, caption);
+      gallery.append(figure);
+    }
+    section.hidden = false;
+  }
+  if (/^[\w-]{11}$/.test(project.youtubeId ?? "")) {
+    const video = document.querySelector("#project-video");
+    const play = document.querySelector("#video-play");
+    document.querySelector("#video-link").href = "https://www.youtube.com/watch?v=" + project.youtubeId;
+    video.hidden = false;
+    play.addEventListener("click", () => {
+      const player = document.createElement("iframe");
+      player.src = "https://www.youtube-nocookie.com/embed/" + project.youtubeId + "?autoplay=1";
+      player.title = project.title + " 프로젝트 영상";
+      player.allow = "autoplay; encrypted-media; picture-in-picture";
+      player.allowFullscreen = true;
+      play.replaceWith(player);
+      player.focus();
+    }, { once: true });
+  }
 }
 
-for (const project of projects) {
-  const card = document.createElement("button");
-  card.type = "button";
+function createCard(project) {
+  const card = document.createElement("a");
+  card.href = "./project.html?" + new URLSearchParams({ id: project.slug });
   card.id = project.slug;
   card.className = "card";
-  card.setAttribute("aria-haspopup", "dialog");
   const media = document.createElement("span");
   media.className = "card-media";
   if (project.image) {
@@ -68,7 +108,7 @@ for (const project of projects) {
     media.append(image);
   } else {
     media.classList.add("hub-media");
-    media.textContent = "PROJECT HUB";
+    media.textContent = project.title;
     media.setAttribute("aria-hidden", "true");
   }
 
@@ -84,6 +124,14 @@ for (const project of projects) {
   description.textContent = project.summary;
   copy.append(category, title, description);
   card.append(media, copy);
-  card.addEventListener("click", () => openProject(project));
-  grid.append(card);
+  return card;
+}
+
+const grid = document.querySelector("#project-grid");
+if (grid) {
+  grid.append(...projects.map(createCard));
+} else {
+  const slug = new URLSearchParams(location.search).get("id");
+  const project = projects.find(item => item.slug === slug);
+  if (project) renderProject(project);
 }

@@ -2,7 +2,7 @@
 
 `index.html`을 브라우저로 열면 미리 볼 수 있습니다. 빌드나 패키지 설치가 필요 없습니다.
 
-프로젝트는 `portfolio.js`의 `projects`에 있습니다. 정리된 본문을 `role`, `process`, `result`에 입력하면 상세 팝업에 표시됩니다. 사진과 PDF는 `assets/`에 넣고 각각 `image`와 `pdf`에 상대 경로를 적습니다.
+프로젝트는 `portfolio.js`의 `projects`에 있습니다. 정리된 본문을 `role`, `process`, `result`에 입력하면 공유 가능한 상세 페이지에 표시됩니다. 사진과 PDF는 `assets/`에 넣고 각각 `image`와 `pdf`에 상대 경로를 적습니다. 영상은 YouTube 주소의 11자리 영상 ID를 `youtubeId`에 입력하면 됩니다.
 
 GitHub Pages에 배포할 때는 이 디렉터리의 파일을 `RBCC0113.github.io` 저장소의 루트에 올립니다. Settings → Pages에서 Deploy from a branch를 선택하고 `main`과 `/ (root)`를 저장합니다.
 
