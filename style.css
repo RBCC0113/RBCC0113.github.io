@@ -63,7 +63,10 @@ h2 { font: 700 clamp(2.5rem, 6vw, 4rem)/1 var(--display); margin-bottom: 1.4rem;
 .detail-image { max-height: 480px; object-fit: contain; border-radius: .65rem; background: var(--surface); }
 .project-page dl { margin-block: 1.75rem; max-width: 70ch; }
 .project-page .actions, #project-video, #project-gallery { margin-top: 2.5rem; }
-#project-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; margin-bottom: .75rem; }
+#video-list { list-style: none; padding: 0; display: grid; gap: .65rem; }
+#video-list li { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+#project-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+#project-video .short-video { max-width: 340px; aspect-ratio: 9 / 16; }
 .project-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
 .project-gallery-grid figure { background: var(--surface); border: 1px solid var(--border); border-radius: .65rem; overflow: hidden; }
 .project-gallery-grid img { aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }

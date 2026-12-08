@@ -5,7 +5,12 @@ const projects = [
     summary: "2025년 전국 대학생 자작모형항공기 경진대회에 출전한 DuctDuct 팀의 3m급 혼합익기. BWB 동체와 결합익을 적용하고, 90mm 전동 덕티드 팬 두 개를 탑재했습니다.",
     process: "고종횡비 주익의 처짐을 줄이기 위해 후방 결합익을 적용했습니다. 주익의 카본 파이프 스파와 3D 프린팅 결합부를 사용해 기체를 제작했고, 대회 이후 OpenVSP/VSPAERO와 XFLR5로 공력 특성을 추가 검토했습니다.",
     result: "2025년 8월 30일 경남 고성에서 본선 비행심사를 진행했고, 고정익 창작 부문 장려상을 받았습니다.",
-    youtubeId: "1LJJETUUHeY",
+    videos: [
+      { id: "1LJJETUUHeY", title: "MotherGoose 본선 이륙" },
+      { id: "eXj3QoclZss", title: "고정익 창작기 비행" },
+      { id: "yD7ELpwwUcQ", title: "경상대 대회 비행 Shorts", short: true },
+      { id: "q0ahm-OTdSg", title: "2025년 10월 6일 Shorts", short: true }
+    ],
     gallery: [
       { image: "./assets/mother-goose-openvsp.png", caption: "OpenVSP 모델의 주익, 결합익과 수직미익" },
       { image: "./assets/mother-goose-structure.jpg", caption: "주익 구조 도면과 카본 파이프 배치" },
@@ -76,21 +81,36 @@ function renderProject(project) {
     }
     section.hidden = false;
   }
-  if (/^[\w-]{11}$/.test(project.youtubeId ?? "")) {
-    const video = document.querySelector("#project-video");
-    const play = document.querySelector("#video-play");
-    document.querySelector("#video-link").href = "https://www.youtube.com/watch?v=" + project.youtubeId;
-    video.hidden = false;
+  if (project.videos?.length) renderVideos(project.videos);
+}
+
+function renderVideos(videos) {
+  const section = document.querySelector("#project-video");
+  const list = document.querySelector("#video-list");
+  const screen = document.querySelector("#video-screen");
+  for (const video of videos) {
+    const row = document.createElement("li");
+    const play = document.createElement("button");
+    const link = document.createElement("a");
+    play.type = "button";
+    play.className = "button";
+    play.textContent = video.title + " 재생";
+    link.href = video.short ? "https://www.youtube.com/shorts/" + video.id : "https://www.youtube.com/watch?v=" + video.id;
+    link.textContent = "YouTube에서 보기";
     play.addEventListener("click", () => {
       const player = document.createElement("iframe");
-      player.src = "https://www.youtube-nocookie.com/embed/" + project.youtubeId + "?autoplay=1";
-      player.title = project.title + " 프로젝트 영상";
+      player.src = "https://www.youtube-nocookie.com/embed/" + video.id + "?autoplay=1";
+      player.title = video.title;
       player.allow = "autoplay; encrypted-media; picture-in-picture";
       player.allowFullscreen = true;
-      play.replaceWith(player);
+      player.classList.toggle("short-video", Boolean(video.short));
+      screen.replaceChildren(player);
       player.focus();
-    }, { once: true });
+    });
+    row.append(play, link);
+    list.append(row);
   }
+  section.hidden = false;
 }
 
 function createCard(project) {
